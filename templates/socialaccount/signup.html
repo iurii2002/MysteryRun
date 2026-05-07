@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}Complete Your Profile - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Complete Profile Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <div class="display-4 mb-3">
+                            {% if account.provider == 'google' %}🔴
+                            {% elif account.provider == 'facebook' %}📘
+                            {% elif account.provider == 'github' %}⚫
+                            {% elif account.provider == 'strava' %}🧡
+                            {% else %}🔗{% endif %}
+                        </div>
+                        <h2 class="text-accent mb-3">Almost Ready!</h2>
+                        <p class="text-muted">
+                            Complete your MysteryRun profile to start participating in events.
+                        </p>
+                    </div>
+
+                    <!-- Connected Account Info -->
+                    <div class="alert alert-success border-0 mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="text-success me-3 fs-5">✅</div>
+                            <div>
+                                <strong>Connected to {{ account.provider|title }}</strong><br>
+                                <small>{{ account.extra_data.email|default:"Account connected successfully" }}</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Complete Profile Form -->
+                    <form method="post" action="{% url 'socialaccount_signup' %}">
+                        {% csrf_token %}
+
+                        <!-- Hidden fields for account info -->
+                        {% for hidden_field in form.hidden_fields %}
+                            {{ hidden_field }}
+                        {% endfor %}
+
+                        <!-- Email Field (if needed) -->
+                        {% if form.email %}
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label text-accent">Email</label>
+                            <input type="email"
+                                   class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                   id="{{ form.email.id_for_label }}"
+                                   name="{{ form.email.name }}"
+                                   value="{{ form.email.value|default:'' }}"
+                                   required>
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Profile Section -->
+                        <hr class="my-4">
+                        <h6 class="text-accent mb-3">Complete Your Running Profile</h6>
+                        <small class="text-muted mb-3 d-block">Help us personalize your mystery running experience</small>
+
+                        <!-- First Name Field -->
+                        <div class="mb-3">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label text-accent">{{ form.first_name.label }}</label>
+                            <input type="text"
+                                   class="form-control {% if form.first_name.errors %}is-invalid{% endif %}"
+                                   id="{{ form.first_name.id_for_label }}"
+                                   name="{{ form.first_name.name }}"
+                                   value="{{ form.first_name.value|default:'' }}"
+                                   placeholder="Enter your first name">
+                            {% if form.first_name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.first_name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Last Name Field -->
+                        <div class="mb-3">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label text-accent">{{ form.last_name.label }}</label>
+                            <input type="text"
+                                   class="form-control {% if form.last_name.errors %}is-invalid{% endif %}"
+                                   id="{{ form.last_name.id_for_label }}"
+                                   name="{{ form.last_name.name }}"
+                                   value="{{ form.last_name.value|default:'' }}"
+                                   placeholder="Enter your last name">
+                            {% if form.last_name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.last_name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Row for Date and Gender -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.date_of_birth.id_for_label }}" class="form-label text-accent">{{ form.date_of_birth.label }}</label>
+                                    {{ form.date_of_birth }}
+                                    {% if form.date_of_birth.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.date_of_birth.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.gender.id_for_label }}" class="form-label text-accent">{{ form.gender.label }}</label>
+                                    {{ form.gender }}
+                                    {% if form.gender.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.gender.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Country Field -->
+                        <div class="mb-4">
+                            <label for="{{ form.country.id_for_label }}" class="form-label text-accent">{{ form.country.label }}</label>
+                            {{ form.country }}
+                            {% if form.country.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.country.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                🎯 Complete Registration
+                            </button>
+                        </div>
+
+                        <!-- Non-field errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </form>
+
+                    <!-- Benefits Info -->
+                    {% if account.provider == 'strava' %}
+                    <div class="alert alert-info border-0">
+                        <div class="d-flex align-items-start">
+                            <div class="text-primary me-3 fs-5">🏃‍♂️</div>
+                            <div>
+                                <strong>Strava Integration Active!</strong><br>
+                                <small>Your running activities will be automatically synced for mystery races.</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info border-0">
+                        <small>
+                            <strong>💡 Next Step:</strong> Consider connecting Strava later for automatic activity syncing during mystery races.
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Footer Message -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <em>Your mystery running adventure starts now!</em>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load allauth %}
+
+{% block head_title %}Account Management - {{ block.super }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Left Sidebar Navigation -->
+        <aside class="col-md-3 col-lg-2">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <h6 class="mb-0 text-muted">
+                        <i class="fas fa-user-cog me-2"></i>Account Management
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="{% block nav_class_profile %}nav-link text-muted{% endblock %}"
+                               href="{% url 'profile' %}">
+                                <i class="fas fa-user me-2"></i>Personal Data
+                            </a>
+                        </li>
+
+                        {% url 'account_change_password' as change_password_url_ %}
+                        {% if change_password_url_ %}
+                            <li class="nav-item">
+                                <a class="{% block nav_class_password %}nav-link text-muted{% endblock %}"
+                                   href="{{ change_password_url_ }}">
+                                    <i class="fas fa-lock me-2"></i>Change Password
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% url 'account_email' as email_url_ %}
+                        {% if email_url_ %}
+                            <li class="nav-item">
+                                <a class="{% block nav_class_email %}nav-link text-muted{% endblock %}"
+                                   href="{{ email_url_ }}">
+                                    <i class="fas fa-envelope me-2"></i>Email Addresses
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% url 'socialaccount_connections' as connections_url_ %}
+                        {% if connections_url_ %}
+                            <li class="nav-item">
+                                <a class="{% block nav_class_socialaccount %}nav-link text-muted{% endblock %}"
+                                   href="{{ connections_url_ }}">
+                                    <i class="fab fa-strava me-2"></i>Connected Accounts
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        <li class="nav-item">
+                            <a class="{% block nav_class_notifications %}nav-link text-muted{% endblock %}"
+                               href="{% url 'notifications:notifications' %}">
+                                <i class="fas fa-bell me-2"></i>Notifications
+                            </a>
+                        </li>
+
+                        {% if user.is_superuser or user.is_moderator %}
+                            <li class="nav-item">
+                                <a class="{% block nav_class_verification %}nav-link text-muted{% endblock %}"
+                                   href="{% url 'runs:verification_dashboard' %}">
+                                    <i class="fab fa-strava me-2"></i>Verify Results
+                                </a>
+                            </li>
+                        {% endif %}
+
+
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-header bg-white border-bottom">
+                    <h6 class="mb-0 text-muted">
+                        <i class="fas fa-running me-2"></i>Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'runs:upcoming_events' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-calendar-plus me-2"></i>Browse Events
+                        </a>
+                        <a href="{% url 'runs:user_events' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-home me-2"></i>My Events
+                        </a>
+                        <a href="{% url 'runs:past_events' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-trophy me-2"></i>Past Events
+                        </a>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-home me-2"></i>Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="col-md-9 col-lg-10">
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Main Content Card -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            {% block content %}{% endblock %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar -->
+                <div class="col-lg-4">
+                    <!-- User Summary Card -->
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-header bg-white border-bottom">
+                            <h6 class="mb-0 text-muted">
+                                <i class="fas fa-user-circle me-2"></i>Account Summary
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% if user.is_authenticated %}
+                                <div class="text-center mb-3">
+                                    <div class="fs-5 fw-bold text-dark">
+                                        {{ user.get_full_name|default:user.username }}
+                                    </div>
+                                    <div class="small text-muted">{{ user.email }}</div>
+                                    <div class="small text-muted">
+                                        Member since {{ user.date_joined|date:"M Y" }}
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <div class="fw-bold text-dark">{{ user.get_registered_events_count|default:0 }}</div>
+                                        <small class="text-muted">Events Joined</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="fw-bold text-dark">{{ user.get_completed_events_count|default:0 }}</div>
+                                        <small class="text-muted">Completed</small>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Connected Accounts -->
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-header bg-white border-bottom">
+                            <h6 class="mb-0 text-muted">
+                                <i class="fas fa-link me-2"></i>Connected Accounts
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% if user.socialaccount_set.exists %}
+                                {% for account in user.socialaccount_set.all %}
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fab fa-{{ account.provider|lower }} me-3 text-muted"></i>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold text-dark">{{ account.provider|title }}</div>
+                                            <small class="text-muted">Connected</small>
+                                        </div>
+                                        <span class="badge bg-success">✓</span>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-unlink fs-3 mb-2"></i>
+                                    <p class="small mb-2">No connected accounts</p>
+                                    <a href="{% url 'socialaccount_connections' %}" class="btn btn-outline-secondary btn-sm">
+                                        Connect Account
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

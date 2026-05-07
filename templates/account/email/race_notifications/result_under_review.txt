@@ -1,0 +1,19 @@
+📊 RESULT UNDER REVIEW
+
+{{ event.name }} - {{ result.distance }}km
+
+Great job completing your mystery run! Your result has been received and is being reviewed by our team.
+
+📋 SUBMISSION DETAILS:
+⏱️ Your Time: {{ result.gross_time_formatted }}
+📏 Distance: {{ result.distance }}km
+📅 Submitted: {{ result.updated_at.strftime|date:"Y-m-d H:i" }} UTC
+
+🔍 WHAT HAPPENS NEXT:
+You'll be notified once verification is complete. This usually takes 24-48 hours.
+
+Thank you for your patience!
+
+---
+Questions? Contact: mymysteryrun@gmail.com
+Event details: https://mysteryrun.online/events/{{ event.id }}/}

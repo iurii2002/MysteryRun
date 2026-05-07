@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyc
+
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# Database
+db.sqlite3
+*.sqlite3
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.run/
+
+# Django
+*.log
+mysteryrun.log*
+/staticfiles/admin/
+media/
+/celerybeat-schedule
+
+# Project specific
+.mysteryrun
+activity_screenshots/
+random_test_whatsapp.py
+*.backup
+
+# Coverage
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
+Thumbs.db

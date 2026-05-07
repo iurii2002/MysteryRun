@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}Contact Us - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-5 text-accent mb-3">Get in Touch</h1>
+            <p class="lead text-muted">
+                Every great journey begins with a single step, and every question deserves an answer. 
+                We're here to help you on your MysteryRun adventure.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Contact Form -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-accent text-white">
+                    <h4 class="mb-0">📧 Send Us a Message</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" id="contact-form">
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <!-- Name -->
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">
+                                    <h6 class="text-accent mb-1">Your Name</h6>
+                                </label>
+                                <input type="text" 
+                                       id="name" 
+                                       name="name" 
+                                       class="form-control" 
+                                       {% if user.is_authenticated %}
+                                           value="{{ user.get_full_name|default:user.username }}"
+                                       {% endif %}
+                                       required>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">
+                                    <h6 class="text-accent mb-1">Email Address</h6>
+                                </label>
+                                <input type="email" 
+                                       id="email" 
+                                       name="email" 
+                                       class="form-control"
+                                       {% if user.is_authenticated %}
+                                           value="{{ user.email }}"
+                                       {% endif %}
+                                       required>
+                            </div>
+
+                            <!-- Subject Category -->
+                            <div class="col-12">
+                                <label for="subject_category" class="form-label">
+                                    <h6 class="text-accent mb-1">What can we help you with?</h6>
+                                </label>
+                                <select id="subject_category" name="subject_category" class="form-select" required>
+                                    <option value="">Choose a topic...</option>
+                                    <option value="event_question">❓ Event Questions</option>
+                                    <option value="registration_help">📝 Registration Help</option>
+                                    <option value="result_submission">📊 Result Submission Issues</option>
+                                    <option value="technical_support">🔧 Technical Support</option>
+                                    <option value="account_issues">👤 Account Issues</option>
+                                    <option value="partnership">🤝 Partnership Opportunities</option>
+                                    <option value="feedback">💭 Feedback & Suggestions</option>
+                                    <option value="media_inquiry">📰 Media Inquiry</option>
+                                    <option value="other">💬 Other</option>
+                                </select>
+                            </div>
+
+                            <!-- Subject -->
+                            <div class="col-12">
+                                <label for="subject" class="form-label">
+                                    <h6 class="text-accent mb-1">Subject</h6>
+                                </label>
+                                <input type="text" 
+                                       id="subject" 
+                                       name="subject" 
+                                       class="form-control" 
+                                       placeholder="Brief description of your inquiry"
+                                       required>
+                            </div>
+
+                            <!-- Message -->
+                            <div class="col-12">
+                                <label for="message" class="form-label">
+                                    <h6 class="text-accent mb-1">Message</h6>
+                                </label>
+                                <textarea id="message" 
+                                          name="message" 
+                                          class="form-control" 
+                                          rows="5" 
+                                          placeholder="Please provide as much detail as possible to help us assist you better..."
+                                          required></textarea>
+                                <small class="text-muted">
+                                    Include your event registration number or any relevant details that might help us assist you.
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Privacy Notice -->
+                        <div class="card border-0 bg-light mt-4">
+                            <div class="card-body p-3">
+                                <div class="form-check">
+                                    <input type="checkbox" 
+                                           id="privacy_agreement" 
+                                           name="privacy_agreement" 
+                                           class="form-check-input" 
+                                           required>
+                                    <label class="form-check-label small" for="privacy_agreement">
+                                        I understand that MysteryRun will use the information provided to respond to my inquiry. 
+                                        Personal information will not be shared with third parties.
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                📨 Send Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- FAQ Reference -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <h6 class="text-accent mb-3">💡 Before You Contact Us</h6>
+                    <p class="text-muted mb-3">
+                        Many common questions are answered in our FAQ section. 
+                        Check there first for faster answers!
+                    </p>
+                    <a href="{% url 'faq' %}" class="btn btn-outline-primary">
+                        📋 View FAQ
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information Sidebar -->
+        <div class="col-lg-4">
+            <!-- Main Contact Info -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0 text-accent">📞 Contact Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-start">
+                            <div class="text-accent me-3 fs-4">📧</div>
+                            <div>
+                                <h6 class="text-accent mb-1">Email Support</h6>
+                                <p class="mb-0">
+                                    <a href="mailto:mymysteryrun@gmail.com" class="text-decoration-none">
+                                        mymysteryrun@gmail.com
+                                    </a>
+                                </p>
+                                <small class="text-muted">We typically respond within 24 hours</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-start">
+                            <div class="text-accent me-3 fs-4">⚡</div>
+                            <div>
+                                <h6 class="text-accent mb-1">Emergency Support</h6>
+                                <p class="mb-0">
+                                    <a href="mailto:mymysteryrun@gmail.com" class="text-decoration-none">
+                                        mymysteryrun@gmail.com
+                                    </a>
+                                </p>
+                                <small class="text-muted">For time-sensitive event issues</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-start">
+                            <div class="text-accent me-3 fs-4">🏢</div>
+                            <div>
+                                <h6 class="text-accent mb-1">Business Inquiries</h6>
+                                <p class="mb-0">
+                                    <a href="mailto:mymysteryrun@gmail.com" class="text-decoration-none">
+                                        mymysteryrun@gmail.com
+                                    </a>
+                                </p>
+                                <small class="text-muted">Partnerships, sponsorships, media</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="d-flex align-items-start">
+                            <div class="text-accent me-3 fs-4">🌍</div>
+                            <div>
+                                <h6 class="text-accent mb-1">Global Community</h6>
+                                <p class="mb-0">Available worldwide</p>
+                                <small class="text-muted">Virtual events accessible from anywhere</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Help -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 text-accent">🚀 Quick Help</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2 small">
+                        <a href="{% url 'faq' %}" class="btn btn-outline-secondary btn-sm">
+                            ❓ Frequently Asked Questions
+                        </a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'runs:user_events' %}" class="btn btn-outline-secondary btn-sm">
+                                📋 My Events & Results
+                            </a>
+                            <a href="{% url 'profile' %}" class="btn btn-outline-secondary btn-sm">
+                                👤 Account Settings
+                            </a>
+                        {% else %}
+                            <a href="{% url 'account_signup' %}" class="btn btn-outline-secondary btn-sm">
+                                📝 Create Account
+                            </a>
+                            <a href="{% url 'account_login' %}" class="btn btn-outline-secondary btn-sm">
+                                🔑 Sign In
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'runs:upcoming_events' %}" class="btn btn-outline-secondary btn-sm">
+                            🏃‍♂️ Browse Events
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message Area -->
+    <div class="row mt-4" id="success-message" style="display: none;">
+        <div class="col-lg-8 mx-auto">
+            <div class="alert alert-success border-0 shadow-sm">
+                <div class="d-flex align-items-center">
+                    <div class="text-success me-3 fs-4">✅</div>
+                    <div>
+                        <h6 class="mb-1">Message Sent Successfully!</h6>
+                        <p class="mb-0">Thank you for reaching out. We'll get back to you as soon as possible based on your inquiry priority.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Philosophy Section -->
+    <div class="row mt-5">
+        <div class="col-lg-10 mx-auto">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body text-center p-5">
+                    <h5 class="text-accent mb-3">Our Support Philosophy</h5>
+                    <p class="text-muted mb-0">
+                        Just as running is a journey of continuous improvement, our support is a commitment to helping 
+                        you navigate every step of your MysteryRun adventure. No question is too small, 
+                        no challenge too complex. We're here for the long run.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

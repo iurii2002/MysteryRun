@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}Verify Result - {{ result.registration.user.get_full_name }} - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'runs:verification_dashboard' %}" class="text-decoration-none">Verification Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Verify Result</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-start flex-wrap">
+                <div>
+                    <h1 class="display-6 text-accent mb-2">🔍 Verify Result</h1>
+                    <p class="text-muted mb-0">{{ result.registration.event.name }} - {{ result.registration.user.get_full_name|default:result.registration.user.username }}</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'runs:verification_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="row mb-4">
+            <div class="col">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} border-0 shadow-sm alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Result Details Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h3 class="h5 mb-0">📊 Submitted Result</h3>
+                    <span class="badge bg-{% if result.verification_status == 'pending' %}warning{% elif result.verification_status == 'verified' %}success{% else %}danger{% endif %} fs-6">
+                        {% if result.verification_status == 'pending' %}
+                            ⏳ Pending Review
+                        {% elif result.verification_status == 'verified' %}
+                            ✅ Verified
+                        {% else %}
+                            ❌ Rejected
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Participant Info -->
+                        <div class="col-md-6">
+                            <h6 class="text-accent mb-3">👤 Participant Information</h6>
+                            <div class="bg-light p-3 rounded">
+                                <div class="mb-2">
+                                    <strong>Name:</strong> {{ result.registration.user.get_full_name|default:result.registration.user.username }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Email:</strong> {{ result.registration.user.email }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Registration #:</strong> 
+                                    <span class="badge bg-secondary">{{ result.registration.registration_number|default:"N/A" }}</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Registered Distance:</strong> 
+                                    <span class="badge bg-info">{{ result.registration.distance.distance_km|floatformat:0 }}km</span>
+                                </div>
+                                {% if result.registration.user.country %}
+                                <div class="mb-0">
+                                    <strong>Country:</strong> {{ result.registration.user.country.name }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Event Info -->
+                        <div class="col-md-6">
+                            <h6 class="text-accent mb-3">🏃‍♂️ Event Information</h6>
+                            <div class="bg-light p-3 rounded">
+                                <div class="mb-2">
+                                    <strong>Event:</strong> {{ result.registration.event.name }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Event Date:</strong> {{ result.registration.event.trigger_time|date:"M d, Y \a\t g:i A" }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Event Window:</strong> {{ result.registration.event.event_running_window }} day{{ result.registration.event.event_running_window|pluralize }}
+                                </div>
+                                <div class="mb-0">
+                                    <strong>Submitted:</strong> {{ result.submitted_at|date:"M d, Y \a\t g:i A" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Data Comparison -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="h5 mb-0">📈 Activity Data Analysis</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Original Activity -->
+                        <div class="col-md-6">
+                            <h6 class="text-accent mb-3">🏃‍♂️ Original Activity</h6>
+                            <div class="border rounded p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Source:</span>
+                                    <span class="badge bg-{% if result.user_activity.source == 'strava' %}success{% elif result.user_activity.source == 'manual' %}warning{% else %}secondary{% endif %}">
+                                        {{ result.user_activity.get_source_display }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Distance:</span>
+                                    <strong>{{ result.user_activity.distance_km|floatformat:2 }} km</strong>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Duration:</span>
+                                    <strong>{{ result.user_activity.time_duration }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Start Time:</span>
+                                    <strong>{{ result.user_activity.start_time|date:"M d, g:i A" }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>End Time:</span>
+                                    <strong>{{ result.user_activity.end_time|date:"M d, g:i A" }}</strong>
+                                </div>
+                                {% if result.user_activity.external_id %}
+                                <div class="mt-2 pt-2 border-top">
+                                    <small class="text-muted">External ID: {{ result.user_activity.external_id }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Event Result (Trimmed) -->
+                        <div class="col-md-6">
+                            <h6 class="text-accent mb-3">🏆 Event Result</h6>
+                            <div class="border rounded p-3 {% if result.was_trimmed %}border-warning{% endif %}">
+                                {% if result.was_trimmed %}
+                                <div class="alert alert-warning border-0 py-2 mb-3">
+                                    <small><strong>⚠️ Distance Trimmed:</strong> Result adjusted to event distance</small>
+                                </div>
+                                {% endif %}
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Official Distance:</span>
+                                    <strong>{{ result.distance|floatformat:2 }} km</strong>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Official Time:</span>
+                                    <strong>{{ result.gross_time_formatted }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Pace:</span>
+                                    <strong>{{ result.pace_formatted }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Status:</span>
+                                    <span class="badge bg-{% if result.status == 'completed' %}success{% elif result.status == 'dnf' %}warning{% else %}secondary{% endif %}">
+                                        {{ result.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Validation Checks -->
+                    <div class="mt-4">
+                        <h6 class="text-accent mb-3">🔍 Validation Checks</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="p-3 rounded {% if result.user_activity.start_time >= result.registration.event.trigger_time and result.user_activity.end_time <= result.registration.event.get_event_running_window_end %}bg-success text-white{% else %}bg-danger text-white{% endif %}">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-2">
+                                            {% if result.user_activity.start_time >= result.registration.event.trigger_time and result.user_activity.end_time <= result.registration.event.get_event_running_window_end %}
+                                                ✅
+                                            {% else %}
+                                                ❌
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <small>Time Window</small>
+                                            <div class="fw-bold">Valid Period</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded {% if result.status == 'completed' %}bg-success text-white{% else %}bg-warning text-dark{% endif %}">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-2">
+                                            {% if result.status == 'completed' %}
+                                                ✅
+                                            {% else %}
+                                                ⚠️
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <small>Distance</small>
+                                            <div class="fw-bold">
+                                                {% if result.status == 'completed' %}
+                                                    Sufficient
+                                                {% else %}
+                                                    Insufficient
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded {% if result.user_activity.time_duration.total_seconds > 0 %}bg-success text-white{% else %}bg-danger text-white{% endif %}">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-2">
+                                            {% if result.user_activity.time_duration.total_seconds > 0 %}
+                                                ✅
+                                            {% else %}
+                                                ❌
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <small>Duration</small>
+                                            <div class="fw-bold">Valid Time</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Proof/Screenshots -->
+            {% if result.user_activity.screenshot %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h3 class="h5 mb-0">📷 Submitted Proof</h3>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <img src="{{ result.user_activity.screenshot.url }}" alt="Activity Screenshot" class="img-fluid rounded border" style="max-height: 400px;">
+                        <div class="mt-2">
+                            <a href="{{ result.user_activity.screenshot.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-external-link-alt"></i> View Full Size
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Notes -->
+            {% if result.user_activity.notes or result.notes %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h3 class="h5 mb-0">📝 Notes</h3>
+                </div>
+                <div class="card-body">
+                    {% if result.user_activity.notes %}
+                    <div class="mb-3">
+                        <h6 class="text-accent">Participant Notes:</h6>
+                        <p class="text-muted mb-0">{{ result.user_activity.notes }}</p>
+                    </div>
+                    {% endif %}
+                    {% if result.notes %}
+                    <div>
+                        <h6 class="text-accent">Result Notes:</h6>
+                        <p class="text-muted mb-0">{{ result.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Verification Actions -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm position-sticky" style="top: 20px;">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="h5 mb-0">⚖️ Verification Actions</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="verification-form">
+                        {% csrf_token %}
+                        
+                        <!-- Verification Status -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Verification Decision</label>
+                            <div class="d-grid gap-2">
+                                <div class="form-check p-3 border rounded">
+                                    <input class="form-check-input" type="radio" name="verification_status" id="approve" value="verified" {% if result.verification_status == 'verified' %}checked{% endif %}>
+                                    <label class="form-check-label w-100" for="approve">
+                                        <div class="d-flex align-items-center">
+                                            <div class="text-success me-3 fs-4">✅</div>
+                                            <div>
+                                                <strong>Approve</strong>
+                                                <div class="small text-muted">Result is valid and accurate</div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                                
+                                <div class="form-check p-3 border rounded">
+                                    <input class="form-check-input" type="radio" name="verification_status" id="reject" value="rejected" {% if result.verification_status == 'rejected' %}checked{% endif %}>
+                                    <label class="form-check-label w-100" for="reject">
+                                        <div class="d-flex align-items-center">
+                                            <div class="text-danger me-3 fs-4">❌</div>
+                                            <div>
+                                                <strong>Reject</strong>
+                                                <div class="small text-muted">Result has issues or is invalid</div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                                
+                                <div class="form-check p-3 border rounded">
+                                    <input class="form-check-input" type="radio" name="verification_status" id="pending" value="pending" {% if result.verification_status == 'pending' %}checked{% endif %}>
+                                    <label class="form-check-label w-100" for="pending">
+                                        <div class="d-flex align-items-center">
+                                            <div class="text-warning me-3 fs-4">⏳</div>
+                                            <div>
+                                                <strong>Keep Pending</strong>
+                                                <div class="small text-muted">Needs more review</div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Verification Notes -->
+                        <div class="mb-4">
+                            <label for="verification_notes" class="form-label fw-bold">Verification Notes</label>
+                            <textarea class="form-control" id="verification_notes" name="verification_notes" rows="4" placeholder="Add notes about your verification decision...">{{ result.verification_notes }}</textarea>
+                            <div class="form-text">These notes will be visible to other moderators</div>
+                        </div>
+
+                        <!-- Quick Rejection Reasons -->
+                        <div class="mb-4" id="rejection-reasons" style="display: none;">
+                            <label class="form-label fw-bold">Common Rejection Reasons</label>
+                            <div class="d-grid gap-1">
+                                <button type="button" class="btn btn-outline-secondary btn-sm text-start quick-reason" data-reason="Time outside event window">Time outside event window</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm text-start quick-reason" data-reason="Insufficient distance">Insufficient distance</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm text-start quick-reason" data-reason="Invalid activity type">Invalid activity type (not running)</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm text-start quick-reason" data-reason="Suspicious data">Suspicious or unrealistic data</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm text-start quick-reason" data-reason="Missing proof">Missing or invalid proof</button>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check"></i> Save Verification
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Previous Verification Info -->
+                {% if result.verified_by %}
+                <div class="card-footer bg-light">
+                    <small class="text-muted">
+                        <strong>Last verified by:</strong> {{ result.verified_by.get_full_name|default:result.verified_by.username }}<br>
+                        <strong>On:</strong> {{ result.updated_at|date:"M d, Y \a\t g:i A" }}
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Quick Navigation -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h3 class="h6 mb-0">🚀 Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if next_result %}
+                        <a href="{% url 'runs:verify_result' next_result.id %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-arrow-right"></i> Next Result
+                        </a>
+                        {% endif %}
+                        {% if prev_result %}
+                        <a href="{% url 'runs:verify_result' prev_result.id %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Previous Result
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'runs:event_detail' result.registration.event.id %}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-calendar"></i> View Event
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const verificationRadios = document.querySelectorAll('input[name="verification_status"]');
+    const rejectionReasons = document.getElementById('rejection-reasons');
+    const verificationNotes = document.getElementById('verification_notes');
+    const quickReasonButtons = document.querySelectorAll('.quick-reason');
+
+    // Show/hide rejection reasons
+    function toggleRejectionReasons() {
+        const isRejected = document.getElementById('reject').checked;
+        rejectionReasons.style.display = isRejected ? 'block' : 'none';
+    }
+
+    // Add event listeners to radio buttons
+    verificationRadios.forEach(radio => {
+        radio.addEventListener('change', toggleRejectionReasons);
+    });
+
+    // Quick reason buttons
+    quickReasonButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const reason = this.dataset.reason;
+            const currentNotes = verificationNotes.value;
+            
+            if (currentNotes && !currentNotes.endsWith('\n')) {
+                verificationNotes.value = currentNotes + '\n• ' + reason;
+            } else {
+                verificationNotes.value = currentNotes + '• ' + reason;
+            }
+        });
+    });
+
+    // Initialize
+    toggleRejectionReasons();
+});
+</script>
+{% endblock %}

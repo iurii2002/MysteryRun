@@ -1,0 +1,176 @@
+{% extends "allauth/layouts/manage.html" %}
+{% load allauth %}
+{% load i18n %}
+
+{% block head_title %}Profile Data - {{ block.super }}{% endblock %}
+
+{% block nav_class_profile %}nav-link active bg-light text-dark{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+    <!-- Page Header -->
+    <div class="mb-4">
+        <h2 class="h4 text-dark mb-2">👤 Personal Data</h2>
+        <p class="text-muted">Manage your personal information and account details</p>
+    </div>
+
+    {% if edit_mode %}
+        <!-- Edit Mode -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h6 class="mb-0 text-muted">
+                        <i class="fas fa-edit me-2"></i>Edit Profile Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="id_first_name" class="form-label">First Name</label>
+                            <input type="text" name="first_name" value="{{ user.first_name }}"
+                                   class="form-control" id="id_first_name" placeholder="Enter first name">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_last_name" class="form-label">Last Name</label>
+                            <input type="text" name="last_name" value="{{ user.last_name }}"
+                                   class="form-control" id="id_last_name" placeholder="Enter last name">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_date_of_birth" class="form-label">Date of Birth</label>
+                            <input type="date" name="date_of_birth" value="{{ user.date_of_birth|date:'Y-m-d' }}"
+                                   class="form-control" id="id_date_of_birth">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_gender" class="form-label">Gender</label>
+                            <select name="gender" class="form-select" id="id_gender">
+                                <option value="" {% if not user.gender %}selected{% endif %}>Select gender</option>
+                                <option value="M" {% if user.gender == "M" %}selected{% endif %}>Man</option>
+                                <option value="W" {% if user.gender == 'W' %}selected{% endif %}>Woman</option>
+                                <option value="O" {% if user.gender == 'O' %}selected{% endif %}>Other</option>
+                                <option value="P" {% if user.gender == 'P' %}selected{% endif %}>Prefer not to disclose</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_country" class="form-label">Country</label>
+                            <select name="country" class="form-select" id="id_country">
+                                <option value="" {% if not user.country %}selected{% endif %}>Select country</option>
+                                {% for code, name in countries %}
+                                    <option value="{{ code }}" {% if user.country.code == code %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" value="{{ user.email }}" class="form-control" disabled>
+                            <small class="form-text text-muted">
+                                To change your email, go to <a href="{% url 'account_email' %}">Email settings</a>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+                <a href="{% url 'profile' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
+            </div>
+        </form>
+    {% else %}
+        <!-- View Mode -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0 text-muted">
+                    <i class="fas fa-user me-2"></i>Profile Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Full Name</label>
+                            <div class="fw-bold">{{ user.get_full_name|default:"—" }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Email Address</label>
+                            <div class="d-flex align-items-center">
+                                <span class="fw-bold">{{ user.email }}</span>
+                                {% if not user.emailaddress_set.first.verified %}
+                                    <span class="badge bg-warning text-dark ms-2">Unverified</span>
+                                {% else %}
+                                    <span class="badge bg-success ms-2">Verified</span>
+                                {% endif %}
+                            </div>
+                            {% if not user.emailaddress_set.first.verified %}
+                                <form id="pending-email" class="d-inline mt-1" method="post" action="{% url 'account_email' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" name="action_send" class="btn btn-sm btn-outline-warning">
+                                        <i class="fas fa-envelope me-1"></i>Resend Verification
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Date of Birth</label>
+                            <div class="fw-bold">{{ user.date_of_birth|date:"F j, Y"|default:"—" }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Gender</label>
+                            <div class="fw-bold">
+                                {% if user.gender == 'M' %}
+                                    Male
+                                {% elif user.gender == 'W' %}
+                                    Female
+                                {% elif user.gender == 'O' %}
+                                    Other
+                                {% elif user.gender == 'P' %}
+                                    Prefer not to disclose
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Country</label>
+                            <div class="fw-bold">
+                                {% if user.country %}
+                                    {{ user.country.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'profile' %}?edit=true" class="btn btn-primary">
+                <i class="fas fa-edit me-2"></i>Edit Profile
+            </a>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="text-center text-muted py-5">
+        <i class="fas fa-user-slash fs-1 mb-3"></i>
+        <p class="mb-0">Please log in to view your account details.</p>
+    </div>
+{% endif %}
+{% endblock %}

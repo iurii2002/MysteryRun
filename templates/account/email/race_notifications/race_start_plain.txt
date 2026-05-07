@@ -1,0 +1,20 @@
+🏃‍♂️ RACE STARTED! 🏃‍♀️
+
+{{ event_name }} is now ACTIVE!
+
+It is time to run {{ user }}
+
+⏰ YOU HAVE 24 HOURS TO COMPLETE YOUR RUN
+📏 Distance: {{ distance }}km
+📅 Started: {{ context.trigger_time_formatted }}
+⏰ Deadline: {{ context.deadline_formatted }}
+
+🏃‍♂️ WHAT TO DO NOW:
+1. Get your running gear ready
+2. Start running anytime in the next 24h
+3. Complete your run till the deadline
+4. Submit your result at: mysteryrun.online/events/{{ context.event.id }}/submit_result
+
+The clock is ticking... Your mystery adventure awaits!
+
+💪 Good luck, runner!

@@ -1,0 +1,27 @@
+Subject: ⏰ 6 Hours In - 18 Hours Left to Complete Your Run!
+
+Hey {{ user }}!
+
+Just checking in on your {{ event_name }} progress.
+
+🏃‍♂️ HAVEN'T RUN YET? NO WORRIES!
+
+You still have 18 HOURS to complete your {{ distance }}km run!
+
+⏰ Time Remaining: 18 hours
+⏳ Deadline: {{ context.deadline_formatted }}
+📏 Distance: {{ distance }}km
+
+💡 QUICK REMINDERS:
+
+✅ You can run anytime before the deadline
+✅ Take your time - 18 hours is plenty!
+✅ Don't forget to track your run
+✅ Submit your result when done
+
+📤 SUBMIT YOUR RUN:
+mysteryrun.online/events/{{ context.event.id }}/submit
+
+Already finished? Great job! Don't forget to submit your result! 🎉
+
+Haven't started? No pressure! You've got plenty of time left. 💪

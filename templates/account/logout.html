@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}Sign Out - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Sign Out Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <!-- Icon -->
+                    <div class="display-4 text-muted mb-4">👋</div>
+                    
+                    <!-- Header -->
+                    <h2 class="text-accent mb-3">See You Soon!</h2>
+                    <p class="text-muted mb-4">
+                        Are you sure you want to sign out? You'll miss mystery race notifications until you sign back in.
+                    </p>
+
+                    <!-- Sign Out Form -->
+                    <form method="post" action="{% url 'account_logout' %}">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 mb-4">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                🚪 Yes, Sign Me Out
+                            </button>
+                            <a href="{% url 'runs:upcoming_events' %}" class="btn btn-outline-secondary">
+                                Stay Signed In
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Info Box -->
+                    <div class="alert alert-info border-0">
+                        <small>
+                            <strong>💡 Tip:</strong> Stay signed in to receive instant notifications when mystery races start!
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body p-4">
+                    <h6 class="text-accent mb-3">Before You Go...</h6>
+                    <div class="d-flex gap-2 justify-content-center flex-wrap">
+                        <a href="{% url 'runs:upcoming_events' %}" class="btn btn-outline-primary btn-sm">
+                            🏃‍♂️ Check Upcoming Events
+                        </a>
+                        <a href="{% url 'runs:past_events' %}" class="btn btn-outline-secondary btn-sm">
+                            📊 View Results
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Message -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <em>"The journey continues when you return"</em>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

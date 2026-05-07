@@ -1,0 +1,41 @@
+html<!-- templates/users/complete_profile.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="profile-popup">
+    <h2>Create your profile</h2>
+    <p>This will give you a place to store workouts and help your friends find you.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="{{ form.first_name.id_for_label }}">First Name</label>
+                {{ form.first_name }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+                {{ form.last_name }}
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="{{ form.date_of_birth.id_for_label }}">Birthday</label>
+                {{ form.date_of_birth }}
+                <span class="info-icon">ⓘ</span>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.gender.id_for_label }}">Gender</label>
+                {{ form.gender }}
+                <span class="info-icon">ⓘ</span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-continue">Continue</button>
+    </form>
+</div>
+{% endblock %}

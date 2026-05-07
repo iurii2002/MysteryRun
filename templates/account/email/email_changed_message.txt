@@ -1,0 +1,20 @@
+Hello!
+
+Your email address in MysteryRun has been successfully changed.
+
+📧 Changes:
+- Old address: {{ old_email }}
+- New address: {{ new_email }}
+- Change date: {{ email_change_date|date:"M d, Y H:i" }}
+
+All future notifications will be sent to your new address.
+
+If this wasn't you, please contact our support team immediately.
+
+Get ready for new races!
+
+Best regards,
+MysteryRun Team
+
+---
+Support: {{ settings.CONTACT_EMAIL }}

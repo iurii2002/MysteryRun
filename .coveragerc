@@ -1,0 +1,35 @@
+[run]
+source = .
+omit =
+    */migrations/*
+    */venv/*
+    */env/*
+    */.venv/*
+    */virtualenv/*
+    manage.py
+    */settings/*
+    */wsgi.py
+    */asgi.py
+    */tests.py
+    */test_*.py
+    */__pycache__/*
+    */static/*
+    */media/*
+    */templates/*
+    register_webhook.py
+    tree.py
+    *__init__.py
+
+[report]
+# Exclude specific files or patterns
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    if self.debug:
+    if settings.DEBUG
+    raise AssertionError
+    raise NotImplementedError
+    if 0:
+    if __name__ == .__main__.:
+    class .*\bProtocol\):
+    @(abc\.)?abstractmethod

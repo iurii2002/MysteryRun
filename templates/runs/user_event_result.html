@@ -1,0 +1,517 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}{{ event.name }} - My Result - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-lg-10 mx-auto">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'runs:user_events' %}" class="text-decoration-none">My Events</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'runs:event_detail' event.id %}" class="text-decoration-none">{{ event.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">My Result</li>
+                </ol>
+            </nav>
+
+            <!-- Page Title -->
+            <div class="d-flex justify-content-between align-items-start flex-wrap mb-4">
+                <div>
+                    <h1 class="display-6 text-accent mb-2">{{ event.name }}</h1>
+                    <p class="text-muted mb-0">My Journey Result</p>
+                </div>
+                <div class="text-end">
+                    {% if user_result %}
+                        {% if user_result.verification_status == 'verified' %}
+                            <span class="badge bg-success fs-6">✅ Verified</span>
+                        {% elif user_result.verification_status == 'pending' %}
+                            <span class="badge bg-warning text-dark fs-6">⏳ Under Review</span>
+                        {% elif user_result.verification_status == 'rejected' %}
+                            <span class="badge bg-danger fs-6">❌ Rejected</span>
+                        {% endif %}
+                    {% elif user_activity %}
+                        <span class="badge bg-info fs-6">📝 Submitted</span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-6">📋 Registered</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            {% if user_result and user_result.verification_status == 'verified' %}
+                <!-- Verified Result Display -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-success text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">🏆 Your Verified Result</h4>
+                            {% if user_rank %}
+                                <span class="badge bg-light text-success">Position #{{ user_rank }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Performance Metrics -->
+                        <div class="row text-center mb-4">
+                            <div class="col-6 col-md-3">
+                                <div class="metric-card p-3 border rounded bg-light">
+                                    <div class="metric-icon mb-2">
+                                        <i class="fas fa-route fa-2x text-primary"></i>
+                                    </div>
+                                    <div class="metric-value h4 mb-0 text-accent">{{ user_result.distance }}km</div>
+                                    <div class="metric-label text-muted small">Distance</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="metric-card p-3 border rounded bg-light">
+                                    <div class="metric-icon mb-2">
+                                        <i class="fas fa-stopwatch fa-2x text-success"></i>
+                                    </div>
+                                    <div class="metric-value h4 mb-0 text-accent">{{ user_result.net_time_formatted }}</div>
+                                    <div class="metric-label text-muted small">Net Time</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="metric-card p-3 border rounded bg-light">
+                                    <div class="metric-icon mb-2">
+                                        <i class="fas fa-tachometer-alt fa-2x text-warning"></i>
+                                    </div>
+                                    <div class="metric-value h4 mb-0 text-accent">{{ user_result.pace }}</div>
+                                    <div class="metric-label text-muted small">Pace /km</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="metric-card p-3 border rounded bg-light">
+                                    <div class="metric-icon mb-2">
+                                        <i class="fas fa-trophy fa-2x text-info"></i>
+                                    </div>
+                                    <div class="metric-value h4 mb-0 text-accent">{{ user_rank|default:"--" }}</div>
+                                    <div class="metric-label text-muted small">Rank</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Details -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-accent mb-3">🏃‍♂️ Performance Details</h6>
+                                <table class="table table-borderless small">
+                                    <tr>
+                                        <td><strong>Gross Time:</strong></td>
+                                        <td>{{ user_result.gross_time_formatted }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Start Time:</strong></td>
+                                        <td>{{ user_result.user_activity.start_time|date:"M j, Y H:i" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>End Time:</strong></td>
+                                        <td>{{ user_result.user_activity.end_time|date:"M j, Y H:i" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Data Source:</strong></td>
+                                        <td>{{ user_result.user_activity.get_source_display }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-accent mb-3">📊 Event Context</h6>
+                                <table class="table table-borderless small">
+                                    {% if total_participants_in_user_distance %}
+                                    <tr>
+                                        <td><strong>Total Finishers:</strong></td>
+                                        <td>{{ total_participants_in_user_distance }} runners</td>
+                                    </tr>
+                                    {% endif %}
+                                    {% if user_rank and total_participants_in_user_distance %}
+                                    <tr>
+                                        <td><strong>Percentile:</strong></td>
+                                        <td>{{ percentile }}% ({{ user_rank }}/{{ total_participants_in_user_distance }})</td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr>
+                                        <td><strong>Bip number:</strong></td>
+                                        <td>{{ registration.registration_number }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Notes:</strong></td>
+                                        <td>{{ user_result.notes }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        {% if user_result.notes %}
+                            <div class="mt-4">
+                                <h6 class="text-accent mb-2">📝 My Notes</h6>
+                                <div class="p-3 bg-light rounded">
+                                    {{ user_result.notes|linebreaks }}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Screenshot Display -->
+                {% if user_result.screenshot %}
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-light border-0">
+                            <h6 class="mb-0 text-accent">📸 Proof of Run</h6>
+                        </div>
+                        <div class="card-body text-center">
+                            <img src="{{ user_result.screenshot.url }}" 
+                                 class="img-fluid rounded border shadow-sm" 
+                                 alt="Run screenshot"
+                                 style="max-height: 500px; cursor: pointer;"
+                                 onclick="showScreenshotModal('{{ user_result.screenshot.url }}')">
+                            <p class="text-muted small mt-2">Click to view full size</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+            {% elif user_result and user_result.verification_status == 'pending' %}
+                <!-- Pending Review -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0">⏳ Result Under Review</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-warning border-0 mb-4">
+                            <div class="d-flex align-items-center">
+                                <div class="text-warning me-3 fs-4">🔍</div>
+                                <div>
+                                    <h6 class="mb-1">Review in Progress</h6>
+                                    <p class="mb-0">Our team is reviewing your submitted result. You'll be notified once verification is complete.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Show submitted data -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-accent mb-3">📝 Submitted Data</h6>
+                                <table class="table table-borderless small">
+                                    <tr>
+                                        <td><strong>Distance:</strong></td>
+                                        <td>{{ user_result.distance }}km</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Gross Time:</strong></td>
+                                        <td>{{ user_result.gross_time_formatted }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Net Time:</strong></td>
+                                        <td>{{ user_result.net_time_formatted }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Pace:</strong></td>
+                                        <td>{{ user_result.pace_formatted }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-accent mb-3">⏰ Timeline</h6>
+                                <table class="table table-borderless small">
+                                    <tr>
+                                        <td><strong>Start:</strong></td>
+                                        <td>{{ user_result.user_activity.start_time|date:"M j, H:i" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>End:</strong></td>
+                                        <td>{{ user_result.user_activity.end_time|date:"M j, H:i" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Submitted:</strong></td>
+                                        <td>{{ user_result.submitted_at|date:"M j, Y H:i" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Status:</strong></td>
+                                        <td><span class="badge bg-warning text-dark">Under Review</span></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        {% if can_edit %}
+                            <div class="text-center mt-4">
+                                <a href="{% url 'runs:submit_result' event.id %}" class="btn btn-warning">
+                                    ✏️ Edit Submission
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            {% elif user_result and user_result.verification_status == 'rejected' %}
+                <!-- Rejected Result -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h4 class="mb-0">❌ Result Rejected</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-danger border-0 mb-4">
+                            <div class="d-flex align-items-center">
+                                <div class="text-danger me-3 fs-4">🚨</div>
+                                <div>
+                                    <h6 class="mb-1">Submission Rejected</h6>
+                                    <p class="mb-0">Your result submission was not approved. Please review the feedback and resubmit if possible.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if user_result.verification_notes %}
+                            <div class="mb-4">
+                                <h6 class="text-danger mb-2">📋 Reviewer Feedback</h6>
+                                <div class="p-3 bg-light border-start border-danger border-3">
+                                    {{ user_result.verification_notes|linebreaks }}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if can_submit %}
+                            <div class="text-center">
+                                <a href="{% url 'runs:submit_result' event.id %}" class="btn btn-danger btn-lg">
+                                    🔄 Resubmit Result
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="text-center">
+                                <p class="text-muted">Submission deadline has passed</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            {% else %}
+                <!-- No result submitted -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body text-center p-5">
+                        <div class="display-4 text-muted mb-4">📋</div>
+                        <h3 class="text-accent mb-3">No Result Submitted</h3>
+                        {% if can_submit %}
+                            <p class="text-muted mb-4">
+                                You're registered for this event, but haven't submitted your result yet.
+                                {% if event.status == 'running' %}
+                                    The event is currently active - submit your result now!
+                                {% else %}
+                                    Submit your result when the event becomes active.
+                                {% endif %}
+                            </p>
+                            <a href="{% url 'runs:submit_result' event.id %}" class="btn btn-primary btn-lg">
+                                📤 Submit My Result
+                            </a>
+                        {% else %}
+                            <p class="text-muted mb-4">
+                                {% if event.status == 'upcoming' %}
+                                    The event hasn't started yet. Come back during the event window to submit your result.
+                                {% elif event.status == 'finished' %}
+                                    The submission deadline for this event has passed.
+                                {% else %}
+                                    Result submission is not currently available for this event.
+                                {% endif %}
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Leaderboard Comparison -->
+            {% if user_result and user_result.verification_status == 'verified' and top_results %}
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-light border-0">
+                        <h5 class="mb-0 text-accent">🏆 Leaderboard - {{ user_result.registration.distance.name }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Runner</th>
+                                        <th>Gross Time</th>
+                                        <th>Net Time</th>
+                                        <th>Pace</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in top_results %}
+                                    <tr {% if result.registration.user == user %}class="table-primary fw-bold"{% endif %}>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            {% if result.registration.user == user %}
+                                                🎯 You
+                                            {% else %}
+                                                {{ result.registration.user.get_full_name|default:result.registration.user.username }}
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ result.gross_time_formatted }}</td>
+                                        <td>{{ result.net_time_formatted }}</td>
+                                        <td>{{ result.pace_formatted }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        {% if user_rank > 10 %}
+                            <div class="text-center mt-3">
+                                <small class="text-muted">
+                                    Your position: #{{ user_rank }} out of {{ total_participants_in_user_distance }} finishers
+                                </small>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Event Info -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-accent text-white">
+                    <h5 class="mb-0">📅 Event Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="text-accent mb-1">Mystery Window</h6>
+                        <small class="text-muted">{{ event.start_window|date:"M d" }} - {{ event.end_window|date:"M d, Y" }}</small>
+                    </div>
+                    {% if event.trigger_time %}
+                        <div class="mb-3">
+                            <h6 class="text-accent mb-1">Event Started</h6>
+                            <small class="text-muted">{{ event.trigger_time|date:"M j, Y H:i" }}</small>
+                        </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <h6 class="text-accent mb-1">My Distance</h6>
+                        <small class="text-muted">{{ registration.distance.name }}</small>
+                    </div>
+                    <div class="mb-3">
+                        <h6 class="text-accent mb-1">Total Registrations</h6>
+                        <small class="text-muted">{{ total_participants_in_user_distance }}</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <h6 class="text-accent mb-3">Actions</h6>
+                    <div class="d-grid gap-2">
+                        {% if can_submit %}
+                            <a href="{% url 'runs:submit_result' event.id %}" class="btn btn-success">
+                                📤 Submit Result
+                            </a>
+                        {% endif %}
+                        
+                        <a href="{% url 'runs:event_detail' event.id %}" class="btn btn-outline-primary">
+                            ℹ️ Event Details
+                        </a>
+                        
+                        {% if event.status == 'finished' %}
+                            <a href="{% url 'runs:event_result' event.id %}" class="btn btn-outline-secondary">
+                                🏆 Full Leaderboard
+                            </a>
+                        {% endif %}
+                        
+                        <a href="{% url 'runs:user_events' %}" class="btn btn-outline-secondary">
+                            📋 My Events
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Stats -->
+            {% if stats %}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light border-0">
+                        <h6 class="mb-0 text-accent">📊 Event Statistics</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="h6 text-accent">{{ stats.total_participants }}</div>
+                                <small class="text-muted">Registered</small>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="h6 text-accent">{{ stats.total_finishers }}</div>
+                                <small class="text-muted">Completed</small>
+                            </div>
+                        </div>
+                        {% if stats.avg_time_formatted != "N/A" %}
+                            <div class="text-center mb-3">
+                                <div class="small text-muted">Average Time</div>
+                                <div class="fw-bold text-accent">{{ stats.avg_time_formatted }}</div>
+                            </div>
+                        {% endif %}
+                        {% if distance_stats %}
+                            <hr>
+                            <div class="small">
+                                <div class="text-muted mb-2">Distance Breakdown:</div>
+                                {% for dist_stat in distance_stats %}
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>{{ dist_stat.distance.name }}</span>
+                                        <span class="text-accent">{{ dist_stat.count }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Other Events -->
+            {% if user_other_events %}
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-light border-0">
+                        <h6 class="mb-0 text-accent">🏃‍♂️ My Other Events</h6>
+                    </div>
+                    <div class="card-body">
+                        {% for reg in user_other_events %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <div class="small fw-bold">{{ reg.event.name|truncatechars:20 }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">{{ reg.event.start_window|date:"M j" }}</div>
+                                </div>
+                                <a href="{% url 'runs:user_event_result' reg.event.id %}" class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Screenshot Modal -->
+<div class="modal fade" id="screenshotModal" tabindex="-1" aria-labelledby="screenshotModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="screenshotModalLabel">Proof of Run</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalScreenshot" src="" class="img-fluid" alt="Full size screenshot">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showScreenshotModal(imageUrl) {
+    document.getElementById('modalScreenshot').src = imageUrl;
+    const modal = new bootstrap.Modal(document.getElementById('screenshotModal'));
+    modal.show();
+}
+</script>
+{% endblock %} '

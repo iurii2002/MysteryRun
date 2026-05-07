@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mystery Run Started</title>
+    <style>
+        {% include "account/email/base_email.css" %}
+    </style>
+</head>
+<body>
+    <div>
+        <h1>🏃‍♂️ RACE STARTED! 🏃‍♀️️</h1>
+        <p>Greetings {{ user }}. <strong> {{ event_name }} </strong> is now ACTIVE! It is time to run</p>
+    </div>
+
+    <div>
+        <h2>⏰ YOU HAVE 24 HOURS TO COMPLETE YOUR RUN</h2>
+        <div>
+            <div>
+                <strong>📏 Distance:</strong> {{ distance }}km
+            </div>
+            <div>
+                <strong>📅 Started:</strong> {{ context.trigger_time_formatted }}
+            </div>
+            <div>
+                <strong>⏰ Deadline:</strong> {{ context.deadline_formatted }}
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <h3>🏃‍♂️ WHAT TO DO NOW:</h3>
+        <ol>
+            <li>Get your running gear ready</li>
+            <li>Start running anytime in the next 24h</li>
+            <li>Complete your run till the deadline</li>
+            <li><a href="mysteryrun.online/events/{{context.event.id}}/submit_result">📤 Submit your result</a></li>
+        </ol>
+    </div>
+
+    <div>
+        <p>The clock is ticking... Your mystery adventure awaits!</p>
+    </div>
+
+    <div>
+        <p>💪 Good luck, runner!</p>
+        <p>Questions? <a href="mailto:mymysteryrun@gmail.com">mymysteryrun@gmail.com</a></p>
+        <p><a href="mysteryrun.online/events/{{context.event.id}}">View Event Details</a></p>
+    </div>
+
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666; text-align: center;">
+        <p>
+            <a href="mysteryrun.online{% url 'notifications:email_preferences' %}" style="color: #666; text-decoration: underline;">
+                Manage email preferences (Opt-out, if you want)
+            </a>
+        </p>
+    </div>
+
+</body>
+</html>

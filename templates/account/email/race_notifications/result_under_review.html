@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result Under Review</title>
+    <style>
+        {% include "account/email/base_email.css" %}
+    </style>
+</head>
+<body>
+    <div>
+        <h1>📊 RESULT UNDER REVIEW</h1>
+        <p>{{ event.name }} - {{ user_result.distance }}km</p>
+    </div>
+
+    <div>
+        <h2>🎉 Submission Received!</h2>
+        <p>Great job completing your mystery run! Your result has been received and is being reviewed by our team.</p>
+        
+        <div>
+            <h3>📋 SUBMISSION DETAILS:</h3>
+            <div>
+                <div><strong>⏱️ Your Time:</strong> {{ user_result.gross_time_formatted }}</div>
+                <div><strong>📏 Distance:</strong> {{ user_result.distance }}km</div>
+                <div><strong>📅 Submitted:</strong> {{ user_result.updated_at|date:"Y-m-d H:i" }} UTC</div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <h3>🔍 What Happens Next:</h3>
+        <p>You'll be notified once verification is complete. This usually takes 24-48 hours.</p>
+        <p>Thank you for your patience!</p>
+    </div>
+
+    <div>
+        <p>Questions? <a href="mailto:mymysteryrun@gmail.com">mymysteryrun@gmail.com</a></p>
+        <p><a href="mysteryrun.online/events/{{event.id}}">Event Details</a></p>
+    </div>
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666; text-align: center;">
+        <p>
+            <a href="mysteryrun.online{% url 'notifications:email_preferences' %}" style="color: #666; text-decoration: underline;">
+                Manage email preferences (Opt-out, if you want)
+            </a>
+        </p>
+    </div>
+</body>
+</html>

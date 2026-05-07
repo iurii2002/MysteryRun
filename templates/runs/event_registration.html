@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}Register for {{ event.name }} - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-lg-10 mx-auto">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'runs:upcoming_events' %}" class="text-decoration-none">Events</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'runs:event_detail' event.id %}" class="text-decoration-none">{{ event.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Register</li>
+                </ol>
+            </nav>
+
+            <!-- Page Title -->
+            <div class="text-center mb-4">
+                <h1 class="display-5 text-accent mb-3">Join the Journey</h1>
+                <p class="lead text-muted">Register for {{ event.name }}</p>
+            </div>
+
+            <!-- Back Button -->
+            <div class="mb-4">
+                <a href="{% url 'runs:event_detail' event.id %}" class="btn btn-outline-secondary">
+                    ← Back to Event Details
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            {% if already_registered %}
+                <!-- Already Registered -->
+                <!-- Currently unreachable as already_registered will redirect to other page-->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center p-5">
+                        <div class="display-1 text-success mb-4">✅</div>
+                        <h3 class="text-accent mb-3">You're Already Registered!</h3>
+                        <p class="text-muted mb-4">
+                            You've successfully registered for this mystery journey.
+                            Stay ready for the call - the race could start any moment within the event window.
+                        </p>
+                        <a href="{% url 'runs:event_detail' event.id %}" class="btn btn-primary btn-lg">
+                            Return to Event Details
+                        </a>
+                    </div>
+                </div>
+            {% elif registration_closed %}
+                <!-- Registration Closed -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center p-5">
+                        <div class="display-1 text-warning mb-4">⚠️</div>
+                        <h3 class="text-accent mb-3">Registration Closed</h3>
+                        <p class="text-muted mb-4">
+                            Registration for this mystery journey is currently closed.
+                            Check out our other upcoming events for your next adventure.
+                        </p>
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <a href="{% url 'runs:event_detail' event.id %}" class="btn btn-outline-secondary">
+                                Return to Event Details
+                            </a>
+                            <a href="{% url 'runs:upcoming_events' %}" class="btn btn-primary">
+                                View Other Events
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% elif is_past %}
+                <!-- Event Past -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center p-5">
+                        <div class="display-1 text-muted mb-4">📅</div>
+                        <h3 class="text-accent mb-3">Event Has Passed</h3>
+                        <p class="text-muted mb-4">
+                            This mystery journey has already started or ended.
+                            You can no longer register, but you can view the results.
+                        </p>
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <a href="{% url 'runs:event_detail' event.id %}" class="btn btn-outline-secondary">
+                                Return to Event Details
+                            </a>
+                            <a href="{% url 'runs:event_results' event.id %}" class="btn btn-primary">
+                                View Results
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Registration Form -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-accent text-white">
+                        <h3 class="mb-0">Event Registration</h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Event Quick Info -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="text-accent me-3 fs-4">📅</div>
+                                    <div>
+                                        <h6 class="text-accent mb-1">Mystery Window</h6>
+                                        <p class="mb-0 text-muted small">{{ event.start_window|date:"M d" }} - {{ event.end_window|date:"M d, Y" }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="text-accent me-3 fs-4">📏</div>
+                                    <div>
+                                        <h6 class="text-accent mb-1">Available Distances</h6>
+                                        <div>
+                                            {% for distance in event.distances_available.all %}
+                                                <span class="badge bg-light text-dark me-1">{{ distance.distance_km|floatformat:0 }}km</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if form.errors %}
+                        <div class="alert alert-danger border-0 mb-4">
+                            <h6><strong>Please correct the following errors:</strong></h6>
+                            {{ form.non_field_errors }}
+                            {% for field in form %}
+                                {% if field.errors %}
+                                    <p class="mb-1">{{ field.label }}: {{ field.errors|first }}</p>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <form method="post" class="registration-form">
+                            {% csrf_token %}
+
+                            <!-- Distance Selection -->
+                            <div class="mb-4">
+                                <label for="{{ form.distance.id_for_label }}" class="form-label">
+                                    <h6 class="text-accent mb-2">Choose Your Distance</h6>
+                                </label>
+                                <select name="distance" id="{{ form.distance.id_for_label }}" class="form-select form-select-lg">
+                                    {% for distance in distances %}
+                                        <option value="{{ distance.id }}" {% if event.distance.id == distance.id %}selected{% endif %}>
+                                            {{ distance.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">You can choose your final distance when the race starts</small>
+                                {% if form.distance.errors %}
+                                <div class="text-danger mt-2">
+                                    {{ form.distance.errors|first }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            {% if not has_instant_notifications %}
+
+                                <!-- Notification Settings -->
+                                <div class="mb-4">
+                                    <h6 class="text-accent mb-3">Event Notifications <span class="text-danger">*</span></h6>
+
+                                    <div class="alert alert-warning border-0 mb-3">
+                                        <div class="d-flex align-items-start">
+                                            <div class="text-warning me-3 fs-4">⚠️</div>
+                                            <div>
+                                                <h6 class="mb-2"><strong>CRITICAL: Configure Your Notifications!</strong></h6>
+                                                <p class="mb-2 small">
+                                                    Since this is a mystery race that can start <strong>at any moment</strong>, you MUST set up proper notifications to know when the race begins. Email alone may not be sufficient!
+                                                </p>
+                                                <p class="mb-0 small">
+                                                    <strong>Recommended:</strong> Go to your <a href="{% url 'notifications:notifications' %}" class="text-decoration-none fw-bold">notification settings</a> and enable Telegram or WhatsApp notifications for instant alerts.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <!-- Additional Notes -->
+                            <div class="mb-4">
+                                <label for="{{ form.notes.id_for_label }}" class="form-label">
+                                    <h6 class="text-accent mb-2">Additional Notes or Suggestions (Optional)</h6>
+                                </label>
+                                <textarea name="notes" id="{{ form.notes.id_for_label }}" class="form-control" rows="3" placeholder="Any special considerations or questions about this event...">{{ form.notes.value|default:'' }}</textarea>
+                                {% if form.notes.errors %}
+                                <div class="text-danger mt-2">
+                                    {{ form.notes.errors|first }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Terms and Conditions -->
+                            <div class="card border-0 bg-light mb-4">
+                                <div class="card-body">
+                                    <h6 class="text-accent mb-3">Terms and Conditions</h6>
+                                    <p class="small text-muted mb-3">By registering for this mystery journey, you confirm that:</p>
+                                    <ul class="small text-muted mb-3">
+                                        <li>You understand this is a virtual running event with mystery start times</li>
+                                        <li>You will participate safely and take full responsibility for your safety</li>
+                                        <li>You agree to submit honest and accurate results</li>
+                                        <li>You understand the event format and 24-hour completion window</li>
+                                    </ul>
+
+                                    <div class="form-check">
+                                        <input type="checkbox" name="terms_accepted" class="form-check-input" id="{{ form.terms_accepted.id_for_label }}" {% if form.terms_accepted.value %}checked{% endif %} required>
+                                        <label class="form-check-label" for="{{ form.terms_accepted.id_for_label }}">
+                                            <strong>I agree to the terms and conditions above</strong>
+                                        </label>
+                                        {% if form.terms_accepted.errors %}
+                                        <div class="text-danger mt-2">
+                                            {{ form.terms_accepted.errors|first }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5">
+                                    ✅ Register for This Journey
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Event Summary -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body bg-accent text-white text-center p-4">
+                    <h5 class="mb-3">{{ event.name }}</h5>
+                    <div class="mb-3">
+                        <div class="fs-4 fw-bold">Mystery Journey</div>
+                        <small class="opacity-75">Unexpected running adventure</small>
+                    </div>
+                    {% if event.get_registered_count %}
+                        <div class="mt-3 pt-3 border-top border-light">
+                            <div class="fw-bold">{{ event.get_registered_count }}</div>
+                            <small class="opacity-75">Runners ready</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Notification Reminder -->
+            <div class="card border-0 shadow-sm mb-4 border-warning">
+                <div class="card-header bg-warning text-dark border-0">
+                    <h6 class="mb-0">🔔 Don't Miss the Start!</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-3">
+                        <strong>Mystery races can start at ANY moment!</strong> Make sure you're ready to receive notifications.
+                    </p>
+                    <div class="d-grid">
+                        <a href="{% url 'notifications:notifications' %}" class="btn btn-warning btn-sm">
+                            ⚙️ Setup Notifications
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Why Join -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 text-accent">Why Join This Journey?</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="text-accent me-3 fs-5">⚡</div>
+                        <div>
+                            <h6 class="mb-1">Embrace the Unexpected</h6>
+                            <small class="text-muted">Challenge yourself to be always ready, not just prepared</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="text-accent me-3 fs-5">🏃‍♂️</div>
+                        <div>
+                            <h6 class="mb-1">Ultimate Flexibility</h6>
+                            <small class="text-muted">Run anywhere, anytime within your 24-hour window</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="text-accent me-3 fs-5">🎯</div>
+                        <div>
+                            <h6 class="mb-1">Build Resilience</h6>
+                            <small class="text-muted">Develop mental strength and readiness for life's surprises</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start">
+                        <div class="text-accent me-3 fs-5">🌍</div>
+                        <div>
+                            <h6 class="mb-1">Global Community</h6>
+                            <small class="text-muted">Join runners worldwide who live the journey philosophy</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 text-accent">Need Help?</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-3">
+                        Questions about the registration process or how mystery races work?
+                    </p>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'faq' %}" class="btn btn-outline-primary btn-sm">
+                            📋 View FAQ
+                        </a>
+                        <a href="mailto:mymysteryrun@gmail.com" class="btn btn-outline-secondary btn-sm">
+                            ✉️ Contact Support
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+<!-- templates/runs/event_list.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Running Events</h1>
+
+    <section class="active-events">
+        <h2>Active Events</h2>
+        {% if active_events %}
+            <div class="event-list">
+                {% for event in active_events %}
+                <div class="event-card">
+                    <h3>{{ event.name }}</h3>
+                    <p>{{ event.description }}</p>
+                    <p><strong>Window:</strong> {{ event.start_window|date }} to {{ event.end_window|date }}</p>
+                    {% if event.is_triggered %}
+                        <p class="event-triggered">Event is active! Ends on {{ event.end_time|date:"F j, Y at g:i a" }}</p>
+                    {% else %}
+                        <p class="event-waiting">Event may start any time now!</p>
+                    {% endif %}
+                    <a href="{% url 'runs:event_detail' event.id %}" class="btn btn-primary">View Details</a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No active events at the moment.</p>
+        {% endif %}
+    </section>
+
+    <section class="upcoming-events">
+        <h2>Upcoming Events</h2>
+        {% if upcoming_events %}
+            <div class="event-list">
+                {% for event in upcoming_events %}
+                <div class="event-card">
+                    <h3>{{ event.name }}</h3>
+                    <p>{{ event.description }}</p>
+                    <p><strong>Window:</strong> {{ event.start_window|date }} to {{ event.end_window|date }}</p>
+                    <a href="{% url 'runs:event_detail' event.id %}" class="btn btn-primary">View Details</a>
+                    <a href="{% url 'runs:event_registration' event.id %}" class="btn btn-success">Register</a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No upcoming events scheduled.</p>
+        {% endif %}
+    </section>
+
+    <section class="past-events">
+        <h2>Past Events</h2>
+        {% if past_events %}
+            <div class="event-list">
+                {% for event in past_events %}
+                <div class="event-card">
+                    <h3>{{ event.name }}</h3>
+                    <p>{{ event.description }}</p>
+                    <p><strong>Window:</strong> {{ event.start_window|date }} to {{ event.end_window|date }}</p>
+                    <a href="{% url 'runs:event_detail' event.id %}" class="btn btn-primary">View Results</a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No past events.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

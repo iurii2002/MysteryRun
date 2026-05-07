@@ -1,0 +1,21 @@
+Hello{% if user.get_full_name %} {{ user.get_full_name }}{% endif %}!
+
+Welcome to MysteryRun - the world of unpredictable races!
+
+To complete your registration, please confirm your email address by clicking the link below:
+{{ activate_url }}
+
+🏃‍♂️ What awaits you:
+- Races with unknown start dates
+- 24 hours to complete after the start
+- Unpredictable challenges
+- Community of real runners
+
+Get ready for adventures!
+
+Best regards,
+MysteryRun Team
+
+---
+If you didn't register for MysteryRun, simply ignore this email.
+This link is valid for {{ expiration_days }} days.

@@ -1,0 +1,518 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}Submit Result - {{ event.name }} - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-lg-10 mx-auto">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'runs:upcoming_events' %}" class="text-decoration-none">Events</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'runs:event_detail' event.id %}" class="text-decoration-none">{{ event.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Submit Result</li>
+                </ol>
+            </nav>
+
+            <!-- Page Title -->
+            <div class="text-center mb-4">
+                <h1 class="display-5 text-accent mb-3">Submit Your Journey Result</h1>
+                <p class="lead text-muted">Share your mystery race achievement</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Important Notices -->
+            <div class="alert alert-warning border-0 shadow-sm mb-4">
+                <div class="d-flex align-items-start">
+                    <div class="text-warning me-3 fs-4">⚠️</div>
+                    <div>
+                        <h6 class="alert-heading mb-2">Important Requirements</h6>
+                        <ul class="mb-0 small">
+                            <li><strong>Screenshot Required:</strong> For manual entries, you must upload a screenshot from your running app as proof</li>
+                            <li><strong>Complete Data Only:</strong> Please enter your full distance and total activity time - do not manually trim or adjust the values even if they exceed the event requirements</li>
+                            <li><strong>Accuracy Matters:</strong> Enter exact times with seconds precision for fair comparison</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Info Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-accent text-white">
+                    <h4 class="mb-0">{{ event.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="text-accent me-3 fs-4">📏</div>
+                                <div>
+                                    <h6 class="text-accent mb-1">Event Distance</h6>
+                                    <p class="mb-0">{{ registration.distance }} km</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="text-accent me-3 fs-4">📅</div>
+                                <div>
+                                    <h6 class="text-accent mb-1">Mystery Window</h6>
+                                    <p class="mb-0 small">{{ event.start_window|date:"M d" }} - {{ event.end_window|date:"M d, Y" }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% if event.description %}
+                        <div class="mt-3 pt-3 border-top">
+                            <p class="mb-0 text-muted">{{ event.description }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} border-0 shadow-sm">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Submit Form -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0 text-accent">{% if existing_activity %}Update Your Result{% else %}Submit Your Result{% endif %}</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Timezone Selection -->
+                        <div class="mb-4">
+                            <label for="timezone" class="form-label">
+                                <h6 class="text-accent mb-2">🌍 Your Timezone</h6>
+                            </label>
+                            <select id="timezone" name="timezone" class="form-select" onchange="updateCurrentTime()" required>
+                                <optgroup label="UTC Timezones">
+                                    <option value="UTC-12">UTC-12 (Baker Island Time)</option>
+                                    <option value="UTC-11">UTC-11 (Samoa Standard Time)</option>
+                                    <option value="UTC-10">UTC-10 (Hawaii Standard Time)</option>
+                                    <option value="UTC-9">UTC-9 (Alaska Standard Time)</option>
+                                    <option value="UTC-8">UTC-8 (Pacific Standard Time)</option>
+                                    <option value="UTC-7">UTC-7 (Mountain Standard Time)</option>
+                                    <option value="UTC-6">UTC-6 (Central Standard Time)</option>
+                                    <option value="UTC-5">UTC-5 (Eastern Standard Time)</option>
+                                    <option value="UTC-4">UTC-4 (Atlantic Standard Time)</option>
+                                    <option value="UTC-3">UTC-3 (Argentina Time)</option>
+                                    <option value="UTC-2">UTC-2 (South Georgia Time)</option>
+                                    <option value="UTC-1">UTC-1 (Azores Time)</option>
+                                    <option value="UTC+0">UTC+0 (Greenwich Mean Time)</option>
+                                    <option value="UTC+1">UTC+1 (Central European Time)</option>
+                                    <option value="UTC+2">UTC+2 (Eastern European Time)</option>
+                                    <option value="UTC+3">UTC+3 (Istanbul Time)</option>
+                                    <option value="UTC+4">UTC+4 (Gulf Standard Time)</option>
+                                    <option value="UTC+5">UTC+5 (Pakistan Standard Time)</option>
+                                    <option value="UTC+5:30">UTC+5:30 (India Standard Time)</option>
+                                    <option value="UTC+6">UTC+6 (Bangladesh Standard Time)</option>
+                                    <option value="UTC+7">UTC+7 (Indochina Time)</option>
+                                    <option value="UTC+8">UTC+8 (China Standard Time)</option>
+                                    <option value="UTC+9">UTC+9 (Japan Standard Time)</option>
+                                    <option value="UTC+9:30">UTC+9:30 (Australian Central Time)</option>
+                                    <option value="UTC+10">UTC+10 (Australian Eastern Time)</option>
+                                    <option value="UTC+11">UTC+11 (Solomon Islands Time)</option>
+                                    <option value="UTC+12">UTC+12 (New Zealand Standard Time)</option>
+                                    <option value="UTC+13">UTC+13 (Tonga Time)</option>
+                                    <option value="UTC+14">UTC+14 (Line Islands Time)</option>
+                                </optgroup>
+                            </select>
+                            <div class="alert alert-info border-0 mt-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="text-primary me-3">⏰</div>
+                                    <div>
+                                        <small>
+                                            <strong>Current time in your timezone:</strong> <span id="current-time" class="fw-bold"></span><br>
+                                            <strong>UTC Offset:</strong> <span id="timezone-offset" class="fw-bold"></span><br>
+                                            All times will be stored in UTC for fair comparison of results.
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Start Date/Time -->
+                        <div class="mb-4">
+                            <h6 class="text-accent mb-3">🏁 Activity Start</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="start_date" class="form-label">Start Date</label>
+                                    <input type="date"
+                                           id="start_date"
+                                           name="start_date"
+                                           class="form-control"
+                                           onchange="calculateEndTime()"
+                                           value="{% if existing_activity %}{{ existing_activity.start_time|date:'Y-m-d' }}{% endif %}"
+                                           required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Start Time (HH:MM:SS)</label>
+                                    <div class="row g-1">
+                                        <div class="col-4">
+                                            <input type="number"
+                                                   id="start_hours"
+                                                   class="form-control text-center"
+                                                   min="0" max="23"
+                                                   placeholder="HH"
+                                                   value="{% if existing_activity %}{{ existing_activity.start_time|date:'H' }}{% endif %}"
+                                                   required>
+                                            <small class="text-muted d-block text-center">Hours</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <input type="number"
+                                                   id="start_minutes"
+                                                   class="form-control text-center"
+                                                   min="0" max="59"
+                                                   placeholder="MM"
+                                                   value="{% if existing_activity %}{{ existing_activity.start_time|date:'i' }}{% endif %}"
+                                                   required>
+                                            <small class="text-muted d-block text-center">Minutes</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <input type="number"
+                                                   id="start_seconds"
+                                                   class="form-control text-center"
+                                                   min="0" max="59"
+                                                   placeholder="SS"
+                                                   value="{% if existing_activity %}{{ existing_activity.start_time|date:'s' }}{% endif %}"
+                                                   required>
+                                            <small class="text-muted d-block text-center">Seconds</small>
+                                        </div>
+                                    </div>
+                                    <!-- Hidden field to store the combined time -->
+                                    <input type="hidden" id="start_time" name="start_time" value="{% if existing_activity %}{{ existing_activity.start_time|time:'H:i:s' }}{% endif %}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Activity Duration -->
+                        <div class="mb-4">
+                            <h6 class="text-accent mb-3">⏱️ Total Activity Duration</h6>
+                            <div class="alert alert-info border-0 mb-3">
+                                <small>
+                                    <strong>💡 Tip:</strong> Enter the total time shown in your running app - this is usually more accurate than calculating end time manually.
+                                </small>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Hours</label>
+                                    <input type="number"
+                                           id="duration_hours"
+                                           name="duration_hours"
+                                           class="form-control text-center"
+                                           min="0" max="23"
+                                           placeholder="0"
+                                           value="0"
+                                           required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Minutes</label>
+                                    <input type="number"
+                                           id="duration_minutes"
+                                           name="duration_minutes"
+                                           class="form-control text-center"
+                                           min="0" max="59"
+                                           placeholder="0"
+                                           value="0"
+                                           required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Seconds</label>
+                                    <input type="number"
+                                           id="duration_seconds"
+                                           name="duration_seconds"
+                                           class="form-control text-center"
+                                           min="0" max="59"
+                                           placeholder="0"
+                                           value="0"
+                                           required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calculated End Time Display -->
+                        <div class="card border-0 bg-success text-white mb-4" id="end-time-display" style="display: none;">
+                            <div class="card-body text-center">
+                                <h6 class="mb-2">🏁 Calculated End Time</h6>
+                                <div class="fs-5 fw-bold" id="calculated-end-time"></div>
+                                <small class="opacity-75">This will be your activity end time (automatically calculated)</small>
+                            </div>
+                        </div>
+
+                        <!-- Hidden fields for end time calculation -->
+                        <input type="hidden" id="end_date" name="end_date">
+                        <input type="hidden" id="end_time" name="end_time">
+
+                        <!-- Distance -->
+                        <div class="mb-4">
+                            <label for="distance" class="form-label">
+                                <h6 class="text-accent mb-2">📏 Total Distance Covered (km)</h6>
+                            </label>
+                            <input type="number"
+                                   id="distance"
+                                   name="distance"
+                                   class="form-control"
+                                   step="0.01"
+                                   min="0"
+                                   value="{% if existing_activity %}{{ existing_activity.distance_km }}{% else %}{{ event.distance }}{% endif %}"
+                                   required>
+                            <div class="alert alert-warning border-0 mt-2">
+                                <small>
+                                    <strong>⚠️ Important:</strong> Enter your complete distance as shown in your running app.
+                                    Do not manually reduce it even if it exceeds {{ registration.distance }} km - we need your actual performance data.
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Screenshot -->
+                        <div class="mb-4">
+                            <label for="screenshot" class="form-label">
+                                <h6 class="text-accent mb-2">📸 Screenshot from Running App <span class="text-danger">*Required</span></h6>
+                            </label>
+                            <input type="file"
+                                   id="screenshot"
+                                   name="screenshot"
+                                   class="form-control"
+                                   accept="image/*"
+                                   {% if not existing_activity.screenshot %}required{% endif %}>
+                            <div class="alert alert-danger border-0 mt-2">
+                                <small>
+                                    <strong>📱 Required:</strong> Please upload a screenshot from your running app showing:
+                                    <br>• Total distance covered
+                                    <br>• Total activity time
+                                    <br>• Activity date and time
+                                    <br>This helps us verify your results and maintain fair competition.
+                                </small>
+                            </div>
+                            {% if existing_activity.screenshot %}
+                                <div class="mt-2">
+                                    <small class="text-success">
+                                        Current file: <a href="{{ existing_activity.screenshot.url }}" target="_blank" class="text-decoration-none">View Screenshot</a>
+                                    </small>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-4">
+                            <label for="notes" class="form-label">
+                                <h6 class="text-accent mb-2">📝 Activity Notes (Optional)</h6>
+                            </label>
+                            <textarea id="notes"
+                                      name="notes"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Tell us about your running experience, route, weather conditions, or any other details...">{% if existing_activity %}{{ existing_activity.notes }}{% endif %}</textarea>
+                            <small class="text-muted">Share any additional information about your journey</small>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                {% if existing_activity %}
+                                    ✅ Update Result
+                                {% else %}
+                                    🏆 Submit Result
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Info -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 text-accent">💡 Submission Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-accent mb-2">✅ What to Include</h6>
+                            <ul class="list-unstyled small">
+                                <li class="mb-1">📱 Screenshot from your running app (mandatory)</li>
+                                <li class="mb-1">⏰ Exact start time and total duration</li>
+                                <li class="mb-1">📏 Complete distance as shown in your app</li>
+                                <li class="mb-1">📝 Any relevant notes about conditions</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-accent mb-2">🚫 What NOT to Do</h6>
+                            <ul class="list-unstyled small">
+                                <li class="mb-1">❌ Don't manually trim your distance</li>
+                                <li class="mb-1">❌ Don't adjust your actual activity time</li>
+                                <li class="mb-1">❌ Don't submit without a screenshot</li>
+                                <li class="mb-1">❌ Don't round times to nearest minute</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Function to detect and set user's timezone
+    function detectAndSetTimezone() {
+        try {
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const offset = new Date().getTimezoneOffset();
+            const hours = Math.floor(Math.abs(offset) / 60);
+            const minutes = Math.abs(offset) % 60;
+
+            let offsetString;
+            if (offset === 0) {
+                offsetString = 'UTC+0';
+            } else if (offset > 0) {
+                offsetString = `UTC-${hours}${minutes === 30 ? ':30' : ''}`;
+            } else {
+                offsetString = `UTC+${hours}${minutes === 30 ? ':30' : ''}`;
+            }
+
+            // Try to select the matching timezone
+            const timezoneSelect = document.getElementById('timezone');
+            const option = Array.from(timezoneSelect.options).find(opt => opt.value === offsetString);
+            if (option) {
+                option.selected = true;
+            } else {
+                // Fallback to UTC+0 if exact match not found
+                const utcOption = Array.from(timezoneSelect.options).find(opt => opt.value === 'UTC+0');
+                if (utcOption) utcOption.selected = true;
+            }
+        } catch (error) {
+            console.log('Could not detect timezone, using UTC+0 as default');
+        }
+    }
+
+    // Function to set current date as default
+    function setCurrentDate() {
+        const today = new Date();
+        const dateString = today.toISOString().split('T')[0];
+
+        const startDateField = document.getElementById('start_date');
+        if (startDateField && !startDateField.value) {
+            startDateField.value = dateString;
+        }
+    }
+
+    // Function to update current time display
+    function updateCurrentTime() {
+        const now = new Date();
+        const currentTimeElement = document.getElementById('current-time');
+        const timezoneOffsetElement = document.getElementById('timezone-offset');
+        const timezoneSelect = document.getElementById('timezone');
+
+        if (currentTimeElement && timezoneOffsetElement && timezoneSelect) {
+            const selectedTimezone = timezoneSelect.value;
+            currentTimeElement.textContent = now.toLocaleTimeString();
+            timezoneOffsetElement.textContent = selectedTimezone;
+        }
+    }
+
+    // Function to update hidden time fields and calculate end time
+    function updateTimeFields() {
+        // Update start time
+        const startHours = document.getElementById('start_hours').value.padStart(2, '0');
+        const startMinutes = document.getElementById('start_minutes').value.padStart(2, '0');
+        const startSeconds = document.getElementById('start_seconds').value.padStart(2, '0');
+        document.getElementById('start_time').value = `${startHours}:${startMinutes}:${startSeconds}`;
+
+        // Calculate end time
+        calculateEndTime();
+    }
+
+    // Function to calculate and display end time based on start time + duration
+    function calculateEndTime() {
+        const startDate = document.getElementById('start_date').value;
+        const startTime = document.getElementById('start_time').value;
+        const durationHours = parseInt(document.getElementById('duration_hours').value) || 0;
+        const durationMinutes = parseInt(document.getElementById('duration_minutes').value) || 0;
+        const durationSeconds = parseInt(document.getElementById('duration_seconds').value) || 0;
+
+        if (startDate && startTime && (durationHours > 0 || durationMinutes > 0 || durationSeconds > 0)) {
+            const start = new Date(startDate + 'T' + startTime);
+
+            // Add duration to start time
+            const totalDurationMs = (durationHours * 3600 + durationMinutes * 60 + durationSeconds) * 1000;
+            const end = new Date(start.getTime() + totalDurationMs);
+
+            // Update hidden fields
+            document.getElementById('end_date').value = end.toISOString().split('T')[0];
+            document.getElementById('end_time').value = end.toTimeString().split(' ')[0];
+
+            // Display calculated end time
+            const endTimeDisplay = document.getElementById('calculated-end-time');
+            const endTimeContainer = document.getElementById('end-time-display');
+
+            if (endTimeDisplay && endTimeContainer) {
+                endTimeDisplay.textContent = `${end.toLocaleDateString()} at ${end.toLocaleTimeString()}`;
+                endTimeContainer.style.display = 'block';
+            }
+        } else {
+            const endTimeContainer = document.getElementById('end-time-display');
+            if (endTimeContainer) {
+                endTimeContainer.style.display = 'none';
+            }
+        }
+    }
+
+    // Initialize everything when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set timezone and current date
+        detectAndSetTimezone();
+        setCurrentDate();
+
+        // Add event listeners to all relevant inputs
+        const timeInputs = ['start_hours', 'start_minutes', 'start_seconds'];
+        const durationInputs = ['duration_hours', 'duration_minutes', 'duration_seconds'];
+
+        timeInputs.forEach(function(inputId) {
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.addEventListener('input', updateTimeFields);
+                input.addEventListener('change', updateTimeFields);
+            }
+        });
+
+        durationInputs.forEach(function(inputId) {
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.addEventListener('input', calculateEndTime);
+                input.addEventListener('change', calculateEndTime);
+            }
+        });
+
+        // Add listener to start date
+        const startDateInput = document.getElementById('start_date');
+        if (startDateInput) {
+            startDateInput.addEventListener('change', calculateEndTime);
+        }
+
+        // Initialize calculations
+        updateTimeFields();
+        updateCurrentTime();
+
+        // Update current time every second
+        setInterval(updateCurrentTime, 1000);
+    });
+</script>
+{% endblock %}

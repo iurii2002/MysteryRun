@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load allauth %}
+
+{% block head_title %}Create Account - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Sign Up Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <h2 class="text-accent mb-3">Join MysteryRun</h2>
+                        <p class="text-muted">Start your journey of unexpected running challenges</p>
+                    </div>
+
+                    <!-- Social Registration -->
+                    {% load socialaccount %}
+                    {% get_providers as socialaccount_providers %}
+
+                    {% if socialaccount_providers %}
+                    <div class="mb-4">
+                        <h6 class="text-center text-muted mb-3">Quick Start with Social Account</h6>
+                        {% for provider in socialaccount_providers %}
+                            {% if provider.id == "google" %}
+                                <a href="{% provider_login_url 'google' %}" class="btn btn-outline-danger w-100 mb-2">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" class="me-2">
+                                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                                    </svg>
+                                    Sign up with Google
+                                </a>
+                            {% elif provider.id == "facebook" %}
+                                <a href="{% provider_login_url 'facebook' %}" class="btn btn-primary w-100 mb-2" style="background-color: #1877F2; border-color: #1877F2;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="white" class="me-2">
+                                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                                    </svg>
+                                    Sign up with Facebook
+                                </a>
+                            {% elif provider.id == "github" %}
+                                <a href="{% provider_login_url 'github' %}" class="btn btn-dark w-100 mb-2">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="white" class="me-2">
+                                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                    </svg>
+                                    Sign up with GitHub
+                                </a>
+                            {% elif provider.id == "strava" %}
+                                <a href="{% provider_login_url 'strava' %}" class="btn w-100 mb-2" style="background-color: #FC4C02; color: white; border-color: #FC4C02;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="white" class="me-2">
+                                        <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.172"/>
+                                    </svg>
+                                    Sign up with Strava
+                                </a>
+                            {% else %}
+                                <a href="{% provider_login_url provider.id %}" class="btn btn-outline-secondary w-100 mb-2">
+                                    Sign up with {{ provider.name }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+
+                        <!-- Social Benefits -->
+                        <div class="alert alert-success border-0 mt-3">
+                            <small>
+                                <strong>🏃‍♂️ Pro Tip:</strong>
+                                {% if "strava" in socialaccount_providers|join:"," %}
+                                    Sign up with Strava to automatically sync your running activities!
+                                {% else %}
+                                    Social signup is faster and syncs your profile automatically.
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="text-center mb-4">
+                        <hr class="my-3">
+                        <span class="px-3 bg-white text-muted small">or create account with email</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Sign Up Form -->
+                    <form method="post" action="{% url 'account_signup' %}">
+                        {% csrf_token %}
+
+                        <!-- Email Field -->
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label text-accent">Email *</label>
+                            <input type="email"
+                                   class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                   id="{{ form.email.id_for_label }}"
+                                   name="{{ form.email.name }}"
+                                   value="{{ form.email.value|default:'' }}"
+                                   placeholder="Enter your email address"
+                                   required>
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="mb-3">
+                            <label for="{{ form.password1.id_for_label }}" class="form-label text-accent">Password *</label>
+                            <input type="password"
+                                   class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
+                                   id="{{ form.password1.id_for_label }}"
+                                   name="{{ form.password1.name }}"
+                                   placeholder="Create a strong password"
+                                   required>
+                            {% if form.password1.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.password1.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Confirm Password Field -->
+                        <div class="mb-3">
+                            <label for="{{ form.password2.id_for_label }}" class="form-label text-accent">Confirm Password *</label>
+                            <input type="password"
+                                   class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
+                                   id="{{ form.password2.id_for_label }}"
+                                   name="{{ form.password2.name }}"
+                                   placeholder="Confirm your password"
+                                   required>
+                            {% if form.password2.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.password2.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Profile Section -->
+                        <hr class="my-4">
+                        <h6 class="text-accent mb-3">Optional Profile Information</h6>
+                        <small class="text-muted mb-3 d-block">Help us personalize your running experience</small>
+
+                        <!-- First Name Field -->
+                        <div class="mb-3">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label text-accent">{{ form.first_name.label }}</label>
+                            <input type="text"
+                                   class="form-control {% if form.first_name.errors %}is-invalid{% endif %}"
+                                   id="{{ form.first_name.id_for_label }}"
+                                   name="{{ form.first_name.name }}"
+                                   value="{{ form.first_name.value|default:'' }}"
+                                   placeholder="Enter your first name">
+                            {% if form.first_name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.first_name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Last Name Field -->
+                        <div class="mb-3">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label text-accent">{{ form.last_name.label }}</label>
+                            <input type="text"
+                                   class="form-control {% if form.last_name.errors %}is-invalid{% endif %}"
+                                   id="{{ form.last_name.id_for_label }}"
+                                   name="{{ form.last_name.name }}"
+                                   value="{{ form.last_name.value|default:'' }}"
+                                   placeholder="Enter your last name">
+                            {% if form.last_name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.last_name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Row for Date and Gender -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.date_of_birth.id_for_label }}" class="form-label text-accent">{{ form.date_of_birth.label }}</label>
+                                    {{ form.date_of_birth }}
+                                    {% if form.date_of_birth.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.date_of_birth.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.gender.id_for_label }}" class="form-label text-accent">{{ form.gender.label }}</label>
+                                    {{ form.gender }}
+                                    {% if form.gender.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.gender.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Country Field -->
+                        <div class="mb-4">
+                            <label for="{{ form.country.id_for_label }}" class="form-label text-accent">{{ form.country.label }}</label>
+                            {{ form.country }}
+                            {% if form.country.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.country.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                <small class="text-muted">🌍 Help us show events in your region</small>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                🎯 Create Account
+                            </button>
+                        </div>
+
+                        <!-- Non-field errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </form>
+
+                    <!-- Terms Notice -->
+                    <div class="alert alert-info border-0 mb-4">
+                        <small>
+                            <strong>🏃‍♂️ Ready to Start:</strong> By creating an account, you agree to receive notifications about mystery races and can participate in all events.
+                        </small>
+                    </div>
+
+                    <!-- Divider -->
+                    <hr class="my-4">
+
+                    <!-- Sign In Link -->
+                    <div class="text-center">
+                        <p class="text-muted mb-3">Already have an account?</p>
+                        <a href="{% url 'account_login' %}" class="btn btn-outline-secondary">
+                            Sign In
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <em>Join the community of runners who embrace the unexpected</em>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

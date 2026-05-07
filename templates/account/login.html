@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load allauth %}
+
+{% block head_title %}Sign In - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Sign In Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <h2 class="text-accent mb-3">Welcome Back</h2>
+                        <p class="text-muted">Sign in to continue your mystery running journey</p>
+                    </div>
+
+                    <!-- Social Login -->
+                    {% load socialaccount %}
+                    {% get_providers as socialaccount_providers %}
+
+                    {% if socialaccount_providers %}
+                    <div class="mb-4">
+                        {% for provider in socialaccount_providers %}
+                            {% if provider.id == "google" %}
+                                <a href="{% provider_login_url 'google' %}" class="btn btn-outline-danger w-100 mb-2">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" class="me-2">
+                                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                                    </svg>
+                                    Continue with Google
+                                </a>
+                            {% elif provider.id == "strava" %}
+                                <a href="{% provider_login_url 'strava' %}" class="btn w-100 mb-2" style="background-color: #FC4C02; color: white; border-color: #FC4C02;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="white" class="me-2">
+                                        <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.172"/>
+                                    </svg>
+                                    Continue with Strava
+                                </a>
+                            {% else %}
+                                <a href="{% provider_login_url provider.id %}" class="btn btn-outline-secondary w-100 mb-2">
+                                    Continue with {{ provider.name }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="text-center mb-4">
+                        <hr class="my-3">
+                        <span class="px-3 bg-white text-muted small">or sign in with email</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Sign In Form -->
+                    <form method="post" action="{% url 'account_login' %}">
+                        {% csrf_token %}
+                        
+                        <!-- Email Field -->
+                        <div class="mb-3">
+                            <label for="{{ form.login.id_for_label }}" class="form-label text-accent">Email</label>
+                            <input type="email" 
+                                   class="form-control {% if form.login.errors %}is-invalid{% endif %}" 
+                                   id="{{ form.login.id_for_label }}" 
+                                   name="{{ form.login.name }}" 
+                                   value="{{ form.login.value|default:'' }}"
+                                   placeholder="Enter your email address"
+                                   required>
+                            {% if form.login.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.login.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="mb-3">
+                            <label for="{{ form.password.id_for_label }}" class="form-label text-accent">Password</label>
+                            <input type="password" 
+                                   class="form-control {% if form.password.errors %}is-invalid{% endif %}" 
+                                   id="{{ form.password.id_for_label }}" 
+                                   name="{{ form.password.name }}"
+                                   placeholder="Enter your password"
+                                   required>
+                            {% if form.password.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.password.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Remember Me -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input type="checkbox" 
+                                       class="form-check-input" 
+                                       id="{{ form.remember.id_for_label }}" 
+                                       name="{{ form.remember.name }}"
+                                       {% if form.remember.value %}checked{% endif %}>
+                                <label class="form-check-label text-muted" for="{{ form.remember.id_for_label }}">
+                                    Remember me
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                🏃‍♂️ Sign In
+                            </button>
+                        </div>
+
+                        <!-- Non-field errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </form>
+
+                    <!-- Forgot Password -->
+                    <div class="text-center mb-4">
+                        <a href="{% url 'account_reset_password' %}" class="text-decoration-none text-accent">
+                            Forgot your password?
+                        </a>
+                    </div>
+
+                    <!-- Divider -->
+                    <hr class="my-4">
+
+                    <!-- Sign Up Link -->
+                    <div class="text-center">
+                        <p class="text-muted mb-3">New to MysteryRun?</p>
+                        <a href="{% url 'account_signup' %}" class="btn btn-outline-secondary">
+                            Create Account
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <em>"Running is a journey, not an event"</em>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

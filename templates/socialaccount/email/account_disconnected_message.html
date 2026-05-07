@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Social Account Disconnected</title>
+    <style>
+        {% include "account/email/base_email.css" %}
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <h1>MysteryRun</h1>
+            <p class="tagline">Account Disconnected</p>
+        </div>
+
+        <div class="email-content">
+            <h2>{{ provider.name }} Account Disconnected</h2>
+
+            <p>Hello {{ user.get_full_name|default:user.username }}!</p>
+
+            <div class="warning">
+                <p>Your {{ provider.name }} account has been disconnected from your MysteryRun profile.</p>
+            </div>
+
+            <div class="mystery-box">
+                <h3>🔗 Disconnection details:</h3>
+                <ul>
+                    <li><strong>Provider:</strong> {{ provider.name }}</li>
+                </ul>
+            </div>
+
+            {% if provider.name == "Strava" %}
+            <div class="warning">
+                <h3>⚠️ Important:</h3>
+                <ul>
+                    <li>Activity syncing from Strava has been disabled</li>
+                    <li>Previous race data remains in your account</li>
+                    <li>You can reconnect anytime to resume sync</li>
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="mystery-box">
+                <h3>🔐 Security reminder:</h3>
+                <ul>
+                    <li>You can still access your account with email/password</li>
+                    <li>Consider setting a strong password if you haven't already</li>
+                    <li>You can reconnect {{ provider.name }} anytime</li>
+                </ul>
+            </div>
+
+            <p>Continue your mystery running journey!</p>
+        </div>
+
+        <div class="email-footer">
+            <p>Best regards, MysteryRun Team</p>
+            <p>If you didn't disconnect this account, please contact support immediately.</p>
+        </div>
+    </div>
+</body>
+</html>

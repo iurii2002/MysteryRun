@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}My Events - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-lg-10 mx-auto">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">My Events</li>
+                </ol>
+            </nav>
+
+            <!-- Page Title -->
+            <div class="text-center mb-4">
+                <h1 class="display-5 text-accent mb-3">My Journey Events</h1>
+                <p class="lead text-muted">Track your mystery running adventures and submit results</p>
+            </div>
+        </div>
+    </div>
+
+    {% if events_data %}
+        <div class="row">
+            {% for data in events_data %}
+                <div class="col-lg-8 mx-auto mb-4">
+                    <div class="card border-0 shadow-sm h-100
+                    {% if data.registration.event.status == 'running' and data.registration.event.is_open_for_result_submission %}border-danger
+                    {% elif data.registration.event.status == 'running' and not data.registration.event.is_open_for_result_submission %}border-secondary
+                    {% elif data.registration.event.status == 'finished' %}border-secondary
+                    {% elif data.registration.event.status == 'upcoming' %}border-warning
+                    {% elif data.registration.event.status == 'waiting' %}border-warning
+                    {% endif %}">
+                        <!-- Event Header -->
+                        <div class="card-header
+                        {% if data.registration.event.status == 'running' and data.registration.event.is_open_for_result_submission%}bg-danger text-white
+                        {% elif data.registration.event.status == 'running' and not data.registration.event.is_open_for_result_submission%}bg-secondary text-white
+                        {% elif data.registration.event.status == 'finished' %}bg-secondary text-white
+                        {% elif data.registration.event.status == 'upcoming' %}bg-light text-dark
+                        {% elif data.registration.event.status == 'waiting' %}bg-warning text-dark
+                        {% endif %}
+                        border-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    {{ data.registration.event.name }}
+                                </h5>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <!-- Event Status -->
+                                    {% if data.registration.event.status == 'running' %}
+                                        {% if data.registration.event.is_open_for_result_submission %}
+                                            <span class="badge bg-light text-danger">🔴 ACTIVE</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">📅 FINISHED</span>
+                                        {% endif %}
+                                    {% elif data.registration.event.status == 'finished' %}
+                                        <span class="badge bg-danger">📅 FINISHED</span>
+                                    {% elif data.registration.event.status == 'upcoming' %}
+                                        <span class="badge bg-success">⏰ UPCOMING</span>
+                                    {% elif data.registration.event.status == 'waiting' %}
+                                        <span class="badge bg-light text-warning">⚡ STARTING SOON</span>
+                                    {% endif %}
+                                    <!-- Result Status -->
+                                    {% if data.event_result %}
+                                        {% if data.event_result.verification_status == 'verified' %}
+                                            <span class="badge bg-success">✅ Approved</span>
+                                        {% elif data.event_result.verification_status == 'pending' %}
+                                            <span class="badge bg-warning text-dark">⏳ Under Review</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">❌ Rejected</span>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-body p-4">
+                            <!-- Event Info -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start">
+                                        <div class="text-accent me-3 fs-5">📅</div>
+                                        <div>
+                                            <h6 class="text-accent mb-1">Mystery Window</h6>
+                                            <p class="mb-0 text-muted small">
+                                                {{ data.registration.event.start_window|date:"M d" }} - {{ data.registration.event.end_window|date:"M d, Y" }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-start">
+                                        <div class="text-accent me-3 fs-5">📏</div>
+                                        <div>
+                                            <h6 class="text-accent mb-1">Distance</h6>
+                                            <p class="mb-0 text-muted small">{{ data.registration.distance }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-start">
+                                        <div class="text-accent me-3 fs-5">📝</div>
+                                        <div>
+                                            <h6 class="text-accent mb-1">Registered</h6>
+                                            <p class="mb-0 text-muted small">{{ data.registration.registration_date|date:"M j, Y" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-start">
+                                        <div class="text-accent me-3 fs-5">🏷️</div>
+                                        <div>
+                                            <h6 class="text-accent mb-1">Registration Number</h6>
+                                            <p class="mb-0 text-muted small">{{ data.registration.registration_number }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-start">
+                                        <div class="text-accent me-3 fs-5">📝</div>
+                                        <div>
+                                            <h6 class="text-accent mb-1">Registration Status</h6>
+                                            <p class="mb-0 text-muted small">{{ data.registration.get_status}}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Result Section -->
+                            {% if data.event_result %}
+                                {% if data.event_result.verification_status == 'verified' %}
+                                    <!-- Show Verified Result -->
+                                    <div class="card border-0 bg-light mb-3">
+                                        <div class="card-body p-3">
+                                            <h6 class="text-success mb-3">🏆 Your Result</h6>
+                                            <div class="row text-center">
+                                                <div class="col-2">
+                                                    <div class="fw-bold text-accent">{{ data.event_result.distance }}km</div>
+                                                    <small class="text-muted">Event Distance</small>
+                                                </div>
+                                                <div class="col-2">
+                                                    <div class="fw-bold text-accent">{{ data.event_result.distance }}km</div>
+                                                    <small class="text-muted">Activity Distance</small>
+                                                </div>
+                                                <div class="col-2">
+                                                    <div class="fw-bold text-accent">{{ data.event_result.gross_time_formatted }}</div>
+                                                    <small class="text-muted">Gross Time</small>
+                                                </div>
+                                                <div class="col-2">
+                                                    <div class="fw-bold text-accent">{{ data.event_result.net_time_formatted }}</div>
+                                                    <small class="text-muted">Net Time</small>
+                                                </div>
+                                                <div class="col-2">
+                                                    <div class="fw-bold text-accent">{{ data.event_result.pace_formatted }}</div>
+                                                    <small class="text-muted">Pace</small>
+                                                </div>
+                                                <div class="col-2">
+                                                    <div class="fw-bold text-accent">{{ data.event_result.Leaderboard }}</div>
+                                                    <small class="text-muted">Leaderboard Position</small>
+                                                </div>
+                                            </div>
+                                            <div class="mt-3 text-center">
+                                                <small class="text-muted">
+                                                    {% if data.user_activity.source == 'manual' %}
+                                                        📤 Manually uploaded
+                                                    {% else %}
+                                                        🔗 From {{ data.user_activity.get_source_display }}
+                                                    {% endif %}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% elif data.event_result.verification_status == 'pending' %}
+                                    <!-- Result Under Review -->
+                                    <div class="alert alert-warning border-0 mb-3">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div class="d-flex align-items-center">
+                                                <div class="text-warning me-3 fs-5">⏳</div>
+                                                <div>
+                                                    <h6 class="mb-1">Result Under Review</h6>
+                                                    <small>Our team is reviewing your submitted result. You'll be notified once it's verified.</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <!-- Result Rejected - NEEDS ATTENTION -->
+                                    <div class="alert alert-danger border-0 mb-3">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div class="d-flex align-items-center">
+                                                <div class="text-danger me-3 fs-4">🚨</div>
+                                                <div class="flex-grow-1">
+                                                    <h6 class="mb-1 text-danger"><strong>Result Rejected - Action Required</strong></h6>
+                                                    <small>Your submission was rejected. Please resubmit your activity for review before the deadline.</small>
+                                                </div>
+                                            </div>
+                                            <div class="ms-3">
+                                                <a href="{% url 'runs:submit_result' data.registration.event.id %}" class="btn btn-danger btn-sm">
+                                                    🔄 Resubmit Result
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                            {% elif data.can_submit %}
+                                <!-- Can Submit Result -->
+                                <div class="alert alert-info border-0 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="text-primary me-3 fs-5">💡</div>
+                                        <div>
+                                            <h6 class="mb-1">Result Not Submitted</h6>
+                                            <small>Upload your result manually or sync from your running app</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <!-- Cannot Submit Result -->
+                                <div class="alert alert-secondary border-0 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="text-muted me-3 fs-5">
+                                            {% if data.registration.event.status == 'waiting' %}⚡
+                                            {% elif data.registration.event.status == 'running' %}🏃‍♂️
+                                            {% else %}⏰{% endif %}
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">
+                                               {% if data.registration.event.status == 'running' %}
+                                                    {% if data.registration.event.is_open_for_result_submission %}
+                                                        Race Finished - Submit Result!
+                                                    {% else %}
+                                                        Race Active - Submit Result!
+                                                    {% endif %}
+                                               {% elif data.registration.event.status == 'finished' %}
+                                                    Race Finished
+                                               {% elif data.registration.event.status == 'upcoming' %}
+                                                    Waiting for Event Start
+                                                {% elif data.registration.event.status == 'waiting' %}
+                                                    Waiting for Event Start
+                                                {% endif %}
+                                            </h6>
+                                            <small>
+                                               {% if data.registration.event.status == 'running' %}
+                                                    {% if data.registration.event.is_open_for_result_submission %}
+                                                        The race is finished - submit your result until the deadline
+                                                    {% else %}
+                                                        The race is active - complete your run and submit results
+                                                    {% endif %}
+                                               {% elif data.registration.event.status == 'finished' %}
+                                                    The race is finished - deadline for submitting results has passed
+                                               {% elif data.registration.event.status == 'upcoming' %}
+                                                    Check back during the event window
+                                                {% elif data.registration.event.status == 'waiting' %}
+                                                    Stay ready - the 24-hour window opens any moment
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="card-footer bg-white border-0">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                {% if data.event_result %}
+                                    {% if data.event_result.verification_status == 'verified' %}
+                                        <a href="{% url 'runs:event_result' data.registration.event.id %}" class="btn btn-outline-primary btn-sm">
+                                            👁️ View Details
+                                        </a>
+                                    {% elif data.event_result.verification_status == 'pending' %}
+                                        <a href="{% url 'runs:submit_result' data.registration.event.id %}" class="btn btn-outline-warning btn-sm">
+                                            🔄 Resubmit Result
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'runs:submit_result' data.registration.event.id %}" class="btn btn-danger btn-sm">
+                                            🔄 Resubmit Result
+                                        </a>
+                                    {% endif %}
+                                {% elif data.can_submit %}
+                                    <a href="{% url 'runs:submit_result' data.registration.event.id %}" class="btn btn-success btn-sm">
+                                        📤 Upload Result
+                                    </a>
+                                {% elif data.registration.event.status == 'running' %}
+                                    <a href="{% url 'runs:submit_result' data.registration.event.id %}" class="btn btn-danger btn-sm">
+                                        🏃‍♂️ Submit Result Now
+                                    </a>
+                                {% else %}
+                                    <span class="btn btn-secondary btn-sm disabled">
+                                        ⏸️ Result Submission is Not Available
+                                    </span>
+                                {% endif %}
+
+                                <a href="{% url 'runs:event_detail' data.registration.event.id %}" class="btn btn-outline-secondary btn-sm">
+                                    📋 Event Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-5">
+            <div class="col-lg-10 mx-auto">
+                <div class="card border-0 shadow-sm bg-light">
+                    <div class="card-body text-center p-4">
+                        <h5 class="text-accent mb-3">Continue Your Journey</h5>
+                        <p class="text-muted mb-4">
+                            Ready for your next mystery adventure? Discover upcoming events and join the community of perpetual runners.
+                        </p>
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <a href="{% url 'runs:upcoming_events' %}" class="btn btn-primary">
+                                🏃‍♂️ Browse Upcoming Events
+                            </a>
+                            <a href="{% url 'runs:past_events' %}" class="btn btn-outline-secondary">
+                                📊 View Past Results
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- No Events State -->
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <div class="display-1 text-muted mb-4">🏃‍♂️</div>
+                        <h3 class="text-accent mb-3">Begin Your Journey</h3>
+                        <p class="text-muted mb-4">
+                            You haven't registered for any mystery events yet. Join the community of runners who embrace
+                            the unexpected and make running a lifestyle, not just an event.
+                        </p>
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <a href="{% url 'runs:upcoming_events' %}" class="btn btn-primary btn-lg">
+                                🎯 Explore Mystery Events
+                            </a>
+                            <a href="{% url 'faq' %}" class="btn btn-outline-secondary">
+                                ❓ Learn How It Works
+                            </a>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-top">
+                            <small class="text-muted">
+                                <em>"Running is a journey, not an event" - Start yours today</em>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

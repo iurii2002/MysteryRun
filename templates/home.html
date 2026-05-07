@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}MysteryRun - The Race Without a Start Line{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold text-accent mb-4">
+                    The Race Without a Start Line*
+                </h1>
+                <p class="fs-10 fst-italic mb-3">
+                    *Surprise start. 24 hours to finish. No advance notice — stay ready at all times.
+                </p>
+
+                <p class="lead text-muted mb-4">
+                    MysteryRun is a unique running challenge where races begin at random moments within multi-day windows.
+                    No fixed start times, no countdowns - just pure readiness and the thrill of the unexpected.
+                </p>
+
+                <!-- Key Concept Alert -->
+                <div class="alert alert-primary border-0 shadow-sm mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="text-primary me-3 fs-4">📅</div>
+                                <div>
+                                    <strong>Mystery Window:</strong><br>
+                                    <small class="text-muted">Race starts anytime in a multi-day period</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="text-primary me-3 fs-4">⏰</div>
+                                <div>
+                                    <strong>24 Hours to Complete:</strong><br>
+                                    <small class="text-muted">Once started, finish within 24 hours</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="bg-white rounded-3 p-4 shadow-sm">
+                    <div class="display-1 text-accent mb-3">🎯</div>
+                    <h4 class="text-accent">Always Be Ready</h4>
+                    <p class="text-muted">Your race could start any moment</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Next Event -->
+{% if next_race %}
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card border-0 shadow">
+                        <div class="card-body text-center p-5">
+                            <h3 class="text-accent mb-3">🏃‍♂️ Upcoming Mystery Race</h3>
+                            <div class="mb-4">
+                                <h4 class="fw-bold">{{ next_race.name }}</h4>
+                                <p class="text-muted fs-5">
+                                    Available distances:
+                                    {% for distance in next_race.distances_available.all %}
+                                        <span class="badge bg-primary me-1">{{ distance.distance_km|floatformat:0 }}km</span>
+                                    {% endfor %}
+                                </p>
+                            </div>
+
+                            <div class="alert alert-warning border-0 mb-4">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <div class="text-warning me-3 fs-4">⚡</div>
+                                    <div>
+                                        <strong>Mystery Window:</strong> {{ next_race.start_window|date:"M d" }} - {{ next_race.end_window|date:"M d, Y" }}<br>
+                                        <small class="text-muted">Race will start at a random moment during this period</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if user.is_authenticated %}
+                                {% if user_registered %}
+                                    <div class="alert alert-success border-0 mb-3">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            <div class="text-success me-2 fs-5">✅</div>
+                                            <div><strong>You're Registered!</strong> Stay ready - the race could start anytime.</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-muted mb-3">
+                                        <small>Make sure your notifications are enabled to know when the race starts!</small>
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-info border-0 mb-3">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            <div class="text-info me-2 fs-5">ℹ️</div>
+                                            <div>Registration is open - join this mystery race!</div>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'runs:event_registration' next_race.id %}" class="btn btn-primary btn-lg me-2">Register Now</a>
+                                {% endif %}
+                                <a href="{% url 'runs:event_detail' next_race.id %}" class="btn btn-outline-primary">
+                                    View Details
+                                </a>
+                            {% else %}
+                                <div class="alert alert-info border-0 mb-3">
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        <div class="text-info me-2 fs-5">👤</div>
+                                        <div>Create an account to participate in mystery races!</div>
+                                    </div>
+                                </div>
+                                <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg me-2">Join MysteryRun</a>
+                                <a href="{% url 'runs:event_detail' next_race.id %}" class="btn btn-outline-secondary">
+                                    View Details
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% else %}
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card border-0 shadow">
+                        <div class="card-body text-center p-5">
+                            <div class="mb-4">
+                                <div class="text-muted fs-1 mb-3">🏃‍♂️</div>
+                                <h3 class="text-accent mb-3">No Active Mystery Races</h3>
+                                <p class="text-muted fs-5">The next mystery race is being planned...</p>
+                            </div>
+
+                            <div class="alert alert-info border-0 mb-4">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <div class="text-info me-2 fs-5">🔔</div>
+                                    <div><strong>Get Notified!</strong> Sign up to be alerted when new mystery races are announced.</div>
+                                </div>
+                            </div>
+
+                            {% if not user.is_authenticated %}
+                                <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">Join MysteryRun</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endif %}
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <h2 class="text-center mb-5 text-accent">How MysteryRun Works</h2>
+
+                <div class="row g-4">
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 text-center p-4 border-0 shadow-sm">
+                            <div class="card-body">
+                                <div class="bg-accent text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                                     style="width: 60px; height: 60px;">
+                                    <span class="fw-bold fs-4">1</span>
+                                </div>
+                                <h5 class="card-title text-accent">Register for Event</h5>
+                                <p class="card-text text-muted">
+                                    Sign up for a mystery race with a multi-day window (e.g., "Race starts sometime between March 1-31")
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 text-center p-4 border-0 shadow-sm">
+                            <div class="card-body">
+                                <div class="bg-accent text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                                     style="width: 60px; height: 60px;">
+                                    <span class="fw-bold fs-4">2</span>
+                                </div>
+                                <h5 class="card-title text-accent">Stay Ready</h5>
+                                <p class="card-text text-muted">
+                                    Maintain your fitness during the window period. The race can start at any moment - day or night!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 text-center p-4 border-0 shadow-sm">
+                            <div class="card-body">
+                                <div class="bg-accent text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                                     style="width: 60px; height: 60px;">
+                                    <span class="fw-bold fs-4">3</span>
+                                </div>
+                                <h5 class="card-title text-accent">Race Starts!</h5>
+                                <p class="card-text text-muted">
+                                    Get notified when your race begins. You now have exactly 24 hours to complete your chosen distance.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 text-center p-4 border-0 shadow-sm">
+                            <div class="card-body">
+                                <div class="bg-accent text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                                     style="width: 60px; height: 60px;">
+                                    <span class="fw-bold fs-4">4</span>
+                                </div>
+                                <h5 class="card-title text-accent">Submit Results</h5>
+                                <p class="card-text text-muted">
+                                    Complete your run and submit your results within result submission window.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Mystery Races -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="text-center mb-5 text-accent">Why Mystery Races?</h2>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="display-4 text-accent mb-3">🎲</div>
+                            <h5 class="text-accent">Unpredictable Challenge</h5>
+                            <p class="text-muted">
+                                No scheduling around your convenience. Face the challenge when it comes, not when it's convenient.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="display-4 text-accent mb-3">💪</div>
+                            <h5 class="text-accent">True Fitness</h5>
+                            <p class="text-muted">
+                                Stay consistently ready instead of cramming. Build sustainable fitness that's always race-ready.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="display-4 text-accent mb-3">🧠</div>
+                            <h5 class="text-accent">Mental Toughness</h5>
+                            <p class="text-muted">
+                                Develop the mindset to perform under pressure, with no perfect timing or ideal conditions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Preview -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="text-center mb-5 text-accent">Quick Questions</h2>
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item border-0 shadow-sm mb-3">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                What happens if I miss the race start?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                If you miss the race notification or can't start within a reasonable time, you'll miss that particular race. This is part of the challenge - staying ready and responsive!
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-0 shadow-sm mb-3">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                How do I submit my results?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                You can submit your results through your Strava account (if connected) or manually upload your GPS data, photos, or race details through our platform within the 24-hour window.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-0 shadow-sm mb-3">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Can the race start at night?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes! Mystery races can start at any time during the window period - day or night. You have 24 hours to complete it once started, so you can choose when to actually run.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="{% url 'faq' %}" class="btn btn-outline-secondary">More Questions?</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+Hello {{ user.get_full_name|default:user.username }}!
+
+Your {{ provider.name }} account has been disconnected from your MysteryRun profile.
+
+🔗 Disconnection details:
+- Provider: {{ provider.name }}
+
+{% if provider.name == "Strava" %}
+⚠️ Important:
+- Activity syncing from Strava has been disabled
+- Previous race data remains in your account
+- You can reconnect anytime to resume sync
+{% endif %}
+
+🔐 Security reminder:
+- You can still access your account with email/password
+- Consider setting a strong password if you haven't already
+- You can reconnect {{ provider.name }} anytime
+
+Continue your mystery running journey!
+
+Best regards,
+MysteryRun Team
+
+---
+Reconnect accounts: {{ connect_url }}
+If you didn't disconnect this account, please contact support immediately.

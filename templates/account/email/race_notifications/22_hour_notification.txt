@@ -1,0 +1,36 @@
+🚨 FINAL COUNTDOWN: ONLY 2 HOURS LEFT! 🚨
+
+Hey {{ user }}! This is your FINAL REMINDER for {{ event_name }}!
+
+⏰ TIME IS RUNNING OUT!
+
+You have ONLY 2 HOURS left to complete your {{ distance }}km run!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ URGENT: LAST CHANCE!
+
+⏰ Time Remaining: 2 HOURS ONLY!
+⏳ Deadline: {{ context.deadline_formatted }}
+📏 Distance: {{ distance }}km
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🏃‍♀️ HAVEN'T RUN YET? GO NOW!
+
+1. 🏃 Start your run RIGHT NOW
+2. 📱 Make sure your tracking app is ready
+3. ⚡ You can still make it - but hurry!
+4. 📤 Submit your result IMMEDIATELY after finishing
+
+Submit here: mysteryrun.online/events/{{context.event.id}}/submit
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ Already finished?
+
+Awesome! Don't forget to submit your result! 🎉
+Submit: mysteryrun.online/events/{{context.event.id}}/submit
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Questions? mymysteryrun@gmail.com
+View Event Details: mysteryrun.online/events/{{context.event.id}}
+
+Manage email preferences: mysteryrun.online{% url 'notifications:email_preferences' %}

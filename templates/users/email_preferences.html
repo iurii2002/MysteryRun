@@ -1,0 +1,184 @@
+{% extends "allauth/layouts/manage.html" %}
+{% load allauth %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Email Preferences" %} - {{ block.super }}{% endblock %}
+
+{% block nav_class_email_preferences %}nav-link active bg-light text-dark{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+    <!-- Page Header -->
+    <div class="mb-4">
+        <h2 class="h4 text-dark mb-2">✉️ {% trans "Email Notification Preferences" %}</h2>
+        <p class="text-muted">{% trans "Choose which type of emails you'd like to receive from us" %}</p>
+    </div>
+
+    <!-- Main Preferences Form -->
+    <form method="post" action="{% url 'notifications:email_preferences' %}" id="email-preferences-form">
+        {% csrf_token %}
+
+        <div class="row g-4">
+            <!-- Event Notifications (Critical) -->
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0 text-danger fs-3 me-3">🚨</div>
+                            <div class="flex-grow-1">
+                                <div class="form-check">
+                                    <input 
+                                        class="form-check-input" 
+                                        type="checkbox" 
+                                        name="event_notifications" 
+                                        id="event_notifications"
+                                        {% if current_email_preferences.event_notifications %}checked{% endif %}
+                                    >
+                                    <label class="form-check-label" for="event_notifications">
+                                        <strong>{% trans "Event Notifications" %}</strong>
+                                        <span class="badge bg-danger ms-2 small">{% trans "Recommended. Used to send event notification" %}</span>
+                                    </label>
+                                </div>
+                                <small class="text-muted d-block mt-2">
+                                    {% trans "Race start alerts, registration confirmations, results updates, and critical deadlines. These are essential for participating in events." %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <br>
+
+        <div class="row g-4">
+            <!-- Feature Announcements -->
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0 text-danger fs-3 me-3">📢</div>
+                            <div class="flex-grow-1">
+                                <div class="form-check">
+                                    <input 
+                                        class="form-check-input" 
+                                        type="checkbox" 
+                                        name="feature_announcements" 
+                                        id="feature_announcements"
+                                        {% if current_email_preferences.feature_announcements %}checked{% endif %}
+                                    >
+                                    <label class="form-check-label" for="feature_announcements">
+                                        <strong>{% trans "Feature Announcements" %}</strong>
+                                    </label>
+                                </div>
+                                <small class="text-muted d-block mt-2">
+                                    {% trans "New features, product updates, and improvements to your running experience." %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+            <!-- Feedback Requests -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0 text-danger fs-3 me-3">💬</div>
+                            <div class="flex-grow-1">
+                                <div class="form-check">
+                                    <input 
+                                        class="form-check-input" 
+                                        type="checkbox" 
+                                        name="feedback_requests" 
+                                        id="feedback_requests"
+                                        {% if current_email_preferences.feedback_requests %}checked{% endif %}
+                                    >
+                                    <label class="form-check-label" for="feedback_requests">
+                                        <strong>{% trans "Feedback Requests" %}</strong>
+                                    </label>
+                                </div>
+                                <small class="text-muted d-block mt-2">
+                                    {% trans "Occasional requests for your feedback to help us improve." %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-4 d-flex justify-content-center gap-3">
+            <button type="submit" class="btn btn-success btn-lg px-5">
+                <i class="fas fa-save me-1"></i> {% trans "Save Preferences" %}
+            </button>
+            <a href="{% url 'notifications:notifications' %}" class="btn btn-outline-secondary btn-lg px-4">
+                {% trans "Cancel" %}
+            </a>
+        </div>
+    </form>
+
+    <!-- Unsubscribe non-essential -->
+    <div class="card border-warning bg-light mt-5">
+        <div class="card-body text-center">
+            <h6 class="text-warning mb-3">
+                <i class="fas fa-exclamation-triangle me-2"></i>{% trans "Want to unsubscribe from non-essential?" %}
+            </h6>
+            <p class="text-muted small mb-3">
+                {% trans "You'll receive only important race notifications." %}
+            </p>
+            <form method="post" action="{% url 'notifications:unsubscribe_nonessential' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    {% trans "Unsubscribe from Non-Essential" %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="card border-0 shadow-sm mt-4 bg-light">
+        <div class="card-body">
+            <h6 class="text-accent mb-3">ℹ️ {% trans "About Email Notifications" %}</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="d-flex align-items-start">
+                        <div class="text-success me-2">✅</div>
+                        <div>
+                            <small class="fw-bold">{% trans "Respectful" %}</small><br>
+                            <small class="text-muted">{% trans "We only send what matters" %}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex align-items-start">
+                        <div class="text-primary me-2">🔒</div>
+                        <div>
+                            <small class="fw-bold">{% trans "Private" %}</small><br>
+                            <small class="text-muted">{% trans "We never share your email" %}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex align-items-start">
+                        <div class="text-warning me-2">⚡</div>
+                        <div>
+                            <small class="fw-bold">{% trans "Flexible" %}</small><br>
+                            <small class="text-muted">{% trans "Change anytime" %}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="text-center text-muted py-5">
+        <i class="fas fa-user-slash fs-1 mb-3"></i>
+        <p class="mb-0">{% trans "Please log in to manage your email preferences." %}</p>
+    </div>
+{% endif %}
+
+{% endblock content %}

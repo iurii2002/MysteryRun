@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}Verification Sent - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Verification Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <!-- Email Icon -->
+                    <div class="display-4 text-warning mb-4">📧</div>
+                    
+                    <!-- Header -->
+                    <h2 class="text-accent mb-3">Verify Your Email</h2>
+                    <p class="text-muted mb-4">
+                        We've sent a verification email to your address. Please check your email and click the verification link to activate your account.
+                    </p>
+
+                    <!-- Success Alert -->
+                    <div class="alert alert-success border-0 mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="text-success me-3 fs-5">🎯</div>
+                            <div class="text-start">
+                                <strong>Account Created Successfully!</strong><br>
+                                <small>Just one more step to start your mystery running journey.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="alert alert-info border-0 mb-4">
+                        <div class="text-start">
+                            <strong class="text-primary">📝 Next Steps:</strong>
+                            <ol class="mb-0 mt-2 small">
+                                <li>Check your email inbox</li>
+                                <li>Look for the verification email from MysteryRun</li>
+                                <li>Click the "Verify Email" button</li>
+                                <li>Start participating in mystery races!</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <!-- Warning -->
+                    <div class="alert alert-warning border-0 mb-4">
+                        <small>
+                            <strong>⚠️ Important:</strong> You need to verify your email to participate in events and receive race notifications.
+                        </small>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 mb-4">
+                        <a href="{% url 'runs:upcoming_events' %}" class="btn btn-primary">
+                            🏃‍♂️ Browse Events (Verify First)
+                        </a>
+                        <a href="{% url 'account_email' %}" class="btn btn-outline-secondary">
+                            Resend Verification Email
+                        </a>
+                    </div>
+
+                    <!-- Spam Notice -->
+                    <div class="text-muted small">
+                        💡 Don't see the email? Check your spam/junk folder and add us to your contacts.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Start Info -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body p-4">
+                    <h6 class="text-accent mb-3">While You Wait...</h6>
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="small text-muted mb-1">📊</div>
+                            <a href="{% url 'runs:past_events' %}" class="btn btn-outline-primary btn-sm">
+                                View Results
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <div class="small text-muted mb-1">❓</div>
+                            <a href="{% url 'faq' %}" class="btn btn-outline-secondary btn-sm">
+                                Learn More
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <div class="small text-muted mb-1">🏠</div>
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+                                Go Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Message -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <em>"Your mystery running adventure begins once verified"</em>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

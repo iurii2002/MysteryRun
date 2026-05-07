@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /webhook/
+Disallow: /media/private/
+Allow: /
+Allow: /events/
+Allow: /faq/
+Allow: /contacts/
+
+Sitemap: https://mysteryrun.online/sitemap.xml

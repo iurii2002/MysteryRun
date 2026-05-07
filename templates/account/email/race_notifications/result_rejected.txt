@@ -1,0 +1,25 @@
+⚠️ RESULT NEEDS ATTENTION
+
+{{ event.name }} - {{ result.distance }}km
+
+Your submitted result requires resubmission for the following reason:
+
+❌ REASON: {{ result.verification_notes|default:'Please check your submission details' }}
+
+📋 NEXT STEPS:
+1. Review the feedback above carefully
+2. Correct any issues with your submission
+3. Resubmit your result before the deadline
+4. Ensure all required proof is included
+
+🔄 RESUBMIT YOUR RESULT:
+Visit: https://mysteryrun.online/events/{{ result.registration.event.id }}/submit_result
+
+⏰ IMPORTANT: Please resubmit as soon as possible to ensure your participation is counted.
+
+Need help or have questions about the feedback? Our support team is here to assist you.
+
+💬 Contact: mymysteryrun@gmail.com
+
+---
+We want to ensure fair competition for all participants. Thank you for your understanding and cooperation.

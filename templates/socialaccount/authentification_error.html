@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}Authentication Error - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Error Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <!-- Error Icon -->
+                    <div class="display-4 text-danger mb-4">⚠️</div>
+                    
+                    <!-- Header -->
+                    <h2 class="text-accent mb-3">Authentication Failed</h2>
+                    <p class="text-muted mb-4">
+                        We couldn't connect your social account. This might happen if you cancelled the process or there was a temporary issue.
+                    </p>
+
+                    <!-- Error Details -->
+                    <div class="alert alert-danger border-0 mb-4">
+                        <div class="d-flex align-items-start">
+                            <div class="text-danger me-3 fs-5">🚨</div>
+                            <div class="text-start">
+                                <strong>What happened:</strong><br>
+                                <small>The authentication process was interrupted or failed. No worries - this happens sometimes!</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Solutions -->
+                    <div class="alert alert-info border-0 mb-4">
+                        <div class="text-start">
+                            <strong class="text-primary">💡 Try These Solutions:</strong>
+                            <ul class="mb-0 mt-2 small">
+                                <li>Make sure you allow permissions when prompted</li>
+                                <li>Clear your browser cache and try again</li>
+                                <li>Try a different browser or device</li>
+                                <li>Use email registration instead</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 mb-4">
+                        <a href="{% url 'account_signup' %}" class="btn btn-primary">
+                            🔄 Try Again
+                        </a>
+                        <a href="{% url 'account_signup' %}" class="btn btn-outline-secondary">
+                            📧 Sign Up with Email Instead
+                        </a>
+                    </div>
+
+                    <!-- Alternative -->
+                    <div class="text-muted small">
+                        Already have an account? <a href="{% url 'account_login' %}" class="text-decoration-none">Sign in here</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body p-4">
+                    <h6 class="text-accent mb-3">Need Help?</h6>
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="small text-muted mb-1">❓</div>
+                            <a href="{% url 'faq' %}" class="btn btn-outline-secondary btn-sm">
+                                FAQ
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <div class="small text-muted mb-1">📧</div>
+                            <a href="#" class="btn btn-outline-secondary btn-sm">
+                                Support
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <div class="small text-muted mb-1">🏠</div>
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+                                Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Message -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <em>Don't let this stop your mystery running journey!</em>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

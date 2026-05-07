@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}FAQ - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1 class="display-5 text-accent mb-3">Frequently Asked Questions</h1>
+                <p class="lead text-muted">Everything you need to know about MysteryRun challenges</p>
+            </div>
+            
+            <div class="accordion" id="faqAccordion">
+                <!-- What is MysteryRun -->
+                <div class="accordion-item border-0 mb-3">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed bg-light" 
+                                type="button" 
+                                data-bs-toggle="collapse" 
+                                data-bs-target="#faq1" 
+                                aria-expanded="false" 
+                                aria-controls="faq1">
+                            What exactly is MysteryRun?
+                        </button>
+                    </h3>
+                    <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>MysteryRun is a unique running challenge platform where races start at completely random times within predetermined windows. Instead of knowing exactly when your race begins, you only know the potential timeframe (usually spanning several months). When the race actually starts, you receive a notification and have exactly 24 hours to complete your run.</p>
+                            <p class="mb-0">This approach eliminates over-planning and forces you to maintain constant readiness, building both physical fitness and mental resilience. It's about being prepared for life's unexpected moments!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- How do I know when race starts -->
+                <div class="accordion-item border-0 mb-3">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed bg-light"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq2"
+                                aria-expanded="false"
+                                aria-controls="faq2">
+                            How will I know when my race starts?
+                        </button>
+                    </h3>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>You'll receive instant notifications through multiple channels:</p>
+                            <ul>
+                                <li><strong>Email notification</strong> to your registered address</li>
+                                <li><strong>WhatsApp message</strong> (available in select regions)</li>
+                                <li><strong>Telegram notification</strong> (if connected)</li>
+                                <li><strong>Website notification</strong> when you visit the platform</li>
+                            </ul>
+                            <p class="mb-0">We highly recommend enabling multiple notification methods to ensure you don't miss the start signal. You can configure your notification preferences in your account settings.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 24 hour window -->
+                <div class="accordion-item border-0 mb-3">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed bg-light"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq3"
+                                aria-expanded="false"
+                                aria-controls="faq3">
+                            What if I can't run within the 24-hour window?
+                        </button>
+                    </h3>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>This is part of the challenge! MysteryRun is designed to test your adaptability and readiness. However, we understand life happens:</p>
+                            <ul>
+                                <li><strong>Medical emergencies</strong> and serious illness are valid exceptions</li>
+                                <li><strong>Extreme weather conditions</strong> that make running unsafe</li>
+                                <li><strong>Family emergencies</strong> that require immediate attention</li>
+                                <li>You can register for the next available race at any time</li>
+                            </ul>
+                            <p class="mb-0">The goal is to develop a lifestyle where you're consistently prepared for unexpected opportunities to challenge yourself. Part of the mystery is learning to adapt!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Registration and cost -->
+                <div class="accordion-item border-0 mb-3">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed bg-light"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq4"
+                                aria-expanded="false"
+                                aria-controls="faq4">
+                            How much does it cost to participate?
+                        </button>
+                    </h3>
+                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p class="alert alert-success">
+                                <strong>Great news!</strong> MysteryRun is currently <strong>completely free</strong> to join and participate in all races!
+                            </p>
+                            <p>As we're building our community and refining the platform, we want everyone to experience the thrill of mystery racing without any barriers. This includes:</p>
+                            <ul>
+                                <li>Free registration for all race distances</li>
+                                <li>Access to all notification methods</li>
+                                <li>Community features and leaderboards</li>
+                                <li>Activity tracking and progress monitoring</li>
+                            </ul>
+                            <p class="mb-0">We may introduce optional premium features in the future, but the core MysteryRun experience will always remain accessible to everyone.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tracking runs -->
+                <div class="accordion-item border-0 mb-3">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed bg-light"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq5"
+                                aria-expanded="false"
+                                aria-controls="faq5">
+                            How do I prove I completed my run?
+                        </button>
+                    </h3>
+                    <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>We make it easy to submit your completion through several methods:</p>
+                            <ul>
+                                <li><strong>Strava integration</strong> - Connect your Strava account for automatic activity sync</li>
+                                <li><strong>Manual upload</strong> - Submit screenshot from our favourite running app - Nike Run Club, RunKeeper, etc.</li>
+                            </ul>
+                            <p><strong>Strava Integration:</strong> Our preferred method! Connect your Strava account and your qualifying activities will be automatically detected and verified when you complete them within the race window.</p>
+                            <p class="mb-0">We operate on an honor system combined with automated verification. The community spirit is built on trust and mutual encouragement.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safety -->
+                <div class="accordion-item border-0 mb-3">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed bg-light"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq6"
+                                aria-expanded="false"
+                                aria-controls="faq6">
+                            What about safety considerations?
+                        </button>
+                    </h3>
+                    <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Your safety always comes first:</strong></p>
+                            <ul>
+                                <li>Choose your own route and running conditions</li>
+                                <li>Run with friends or in groups when possible</li>
+                                <li>Inform someone about your running plans</li>
+                                <li>Carry identification and emergency contacts</li>
+                                <li>Trust your judgment about weather and conditions</li>
+                                <li>Use well-lit, familiar routes if running at night</li>
+                            </ul>
+                            <p class="mb-0">If conditions are unsafe (severe weather, injury, illness, etc.), prioritize your wellbeing. Document the situation if needed and try again next time. There's always another mystery race coming!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Race distances -->
+                <div class="accordion-item border-0 mb-3">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed bg-light"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq7"
+                                aria-expanded="false"
+                                aria-controls="faq7">
+                            What distances are available?
+                        </button>
+                    </h3>
+                    <div id="faq7" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>We offer mystery races at standard distances to suit all fitness levels:</p>
+                            <ul>
+                                <li><strong>1K (3.1 miles)</strong> - Perfect for beginners and busy schedules</li>
+                                <li><strong>5K (3.1 miles)</strong> - Perfect for beginners and busy schedules</li>
+                                <li><strong>10K (6.2 miles)</strong> - Popular challenge distance</li>
+                                <li><strong>Half Marathon (13.1 miles)</strong> - Serious endurance test</li>
+                            </ul>
+                            <p>You can register for multiple distances simultaneously - each race is independent, so you might get a 5K notification this week and a half marathon next month!</p>
+                            <p class="mb-0">Special themed challenges and unique distances may be introduced based on community feedback and seasonal events.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Time zones -->
+                <div class="accordion-item border-0 mb-3">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed bg-light"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq8"
+                                aria-expanded="false"
+                                aria-controls="faq8">
+                            How do time zones work?
+                        </button>
+                    </h3>
+                    <div id="faq8" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>All race timing is designed to be fair across time zones:</p>
+                            <ul>
+                                <li>Race announcements are made globally at the same moment</li>
+                                <li>Your 24-hour countdown begins when the race is announced</li>
+                                <li>Deadlines are automatically calculated for your local time zone</li>
+                                <li>Leaderboards account for when you started relative to the announcement</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account and registration -->
+                <div class="accordion-item border-0 mb-3">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed bg-light"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq9"
+                                aria-expanded="false"
+                                aria-controls="faq9">
+                            How do I create an account and get started?
+                        </button>
+                    </h3>
+                    <div id="faq9" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <p>Getting started is quick and easy:</p>
+                            <ul>
+                                <li><strong>Email registration</strong> - Create account with your email address</li>
+                                <li><strong>Google login</strong> - Use your existing Google account</li>
+                                <li><strong>Strava login</strong> - Use your existing Strava account</li>
+                            </ul>
+                            <p>After registration:</p>
+                            <ol>
+                                <li>Verify your email address</li>
+                                <li>Complete your profile with notification preferences</li>
+                                <li>Connect your Strava account (recommended)</li>
+                                <li>Register for your first mystery race</li>
+                                <li>Wait for the mystery to begin!</li>
+                            </ol>
+                            <p class="mb-0">The entire process takes less than 5 minutes, and you'll be ready for your first surprise challenge.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5 p-4 bg-light rounded">
+                <h4 class="text-accent mb-3">Ready to Embrace the Mystery?</h4>
+                <p class="text-muted mb-3">Join thousands of runners who are staying prepared for life's unexpected challenges.</p>
+                <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg me-2">Join MysteryRun Free</a>
+                <a href="{% url 'contacts' %}" class="btn btn-outline-secondary">Contact Support</a>
+            </div>
+
+            <div class="text-center mt-4">
+                <p class="text-muted mb-0">
+                    <small>Still have questions? <a href="{% url 'contacts' %}">Contact us</a> or <a href="{% url 'home' %}">return to home</a></small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

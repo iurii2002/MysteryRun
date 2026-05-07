@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Social Account Connected</title>
+    <style>
+        {% include "account/email/base_email.css" %}
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <h1>MysteryRun</h1>
+            <p class="tagline">Account Connected</p>
+        </div>
+
+        <div class="email-content">
+            <h2>{{ provider.name }} Account Connected ✅</h2>
+
+            <p>Hello {{ user.get_full_name|default:user.username }}!</p>
+
+            <div class="success">
+                <p>Your {{ provider.name }} account has been successfully connected to your MysteryRun profile.</p>
+            </div>
+
+            <div class="mystery-box">
+                <h3>🔗 Connection details:</h3>
+                <ul>
+                    <li><strong>Provider:</strong> {{ provider.name }}</li>
+                </ul>
+            </div>
+
+            <div class="mystery-box">
+                <h3>🏃‍♂️ Benefits of connecting {{ provider.name }}:</h3>
+                <ul>
+                    {% if provider.name == "Strava" %}
+                    <li>Automatic activity sync from your runs</li>
+                    <li>Enhanced race tracking and statistics</li>
+                    <li>Community features and achievements</li>
+                    {% elif provider.name == "Google" %}
+                    <li>Quick and secure login</li>
+                    <li>Seamless account access</li>
+                    <li>Enhanced security features</li>
+                    {% else %}
+                    <li>Quick and secure login</li>
+                    <li>Seamless account access</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <p>You can now use {{ provider.name }} to sign in to MysteryRun quickly and securely.</p>
+
+            <p>Ready for your next mystery race?</p>
+        </div>
+
+        <div class="email-footer">
+            <p>Best regards, MysteryRun Team</p>
+            <p>If you didn't connect this account, please contact support immediately.</p>
+        </div>
+    </div>
+</body>
+</html>

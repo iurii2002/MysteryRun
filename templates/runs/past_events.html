@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold mb-3">{% translate "Past Running Events" %}</h1>
+            <p class="lead text-muted">{% translate "Explore the history of our mystery running challenges" %}</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col">
+            <a href="{% url 'runs:upcoming_events' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>{% translate "Back to Upcoming Events" %}
+            </a>
+        </div>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="row">
+        <div class="col">
+            {% if past_events %}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    {% for event in past_events %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0">
+                            <div class="card-header bg-primary text-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h3 class="h5 mb-0 fw-bold">{{ event.name }}</h3>
+                                    <span class="badge bg-light text-primary">{% translate "Completed" %}</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text text-muted mb-3">{{ event.description|truncatewords:25 }}</p>
+
+                                <div class="mb-3">
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <div class="text-center p-2 bg-light rounded">
+                                                <div class="fw-bold text-primary">{{ event.get_total_distance_covered }}</div>
+                                                <small class="text-muted">{% translate "total kilometers" %}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-center p-2 bg-light rounded">
+                                                <div class="fw-bold text-success">{{ event.get_registered_count }}</div>
+                                                <small class="text-muted">{% translate "participants" %}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="small text-muted">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span>{% translate "Started:" %}</span>
+                                            <span class="fw-semibold">{{ event.trigger_time|date:"M j, Y H:i:s T" }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <span>{% translate "Ended:" %}</span>
+                                            <span class="fw-semibold">{{ event.get_event_running_window_end|date:"M j, Y H:i:s T" }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-0">
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'runs:event_result' event.id %}" class="btn btn-primary">
+                                        <i class="fas fa-trophy me-2"></i>{% translate "View Results" %}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if past_events.has_other_pages %}
+                <nav aria-label="{% translate 'Page navigation' %}" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if past_events.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if request.GET.year %}&year={{ request.GET.year }}{% endif %}{% if request.GET.distance %}&distance={{ request.GET.distance }}{% endif %}" aria-label="{% translate 'First' %}">
+                                    <span aria-hidden="true">&laquo;&laquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ past_events.previous_page_number }}{% if request.GET.year %}&year={{ request.GET.year }}{% endif %}{% if request.GET.distance %}&distance={{ request.GET.distance }}{% endif %}" aria-label="{% translate 'Previous' %}">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">
+                                    <span aria-hidden="true">&laquo;&laquo;</span>
+                                </span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </span>
+                            </li>
+                        {% endif %}
+
+                        {% for num in past_events.paginator.page_range %}
+                            {% if past_events.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > past_events.number|add:'-3' and num < past_events.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if request.GET.year %}&year={{ request.GET.year }}{% endif %}{% if request.GET.distance %}&distance={{ request.GET.distance }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if past_events.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ past_events.next_page_number }}{% if request.GET.year %}&year={{ request.GET.year }}{% endif %}{% if request.GET.distance %}&distance={{ request.GET.distance }}{% endif %}" aria-label="{% translate 'Next' %}">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ past_events.paginator.num_pages }}{% if request.GET.year %}&year={{ request.GET.year }}{% endif %}{% if request.GET.distance %}&distance={{ request.GET.distance }}{% endif %}" aria-label="{% translate 'Last' %}">
+                                    <span aria-hidden="true">&raquo;&raquo;</span>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">
+                                    <span aria-hidden="true">&raquo;&raquo;</span>
+                                </span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-calendar-times fa-4x text-muted"></i>
+                    </div>
+                    <h3 class="text-muted mb-3">{% translate "No Past Events Found" %}</h3>
+                    <p class="text-muted mb-4">
+                        {% if is_filtered %}
+                            {% translate "There are no past events that match your filter criteria." %}
+                        {% else %}
+                            {% translate "No running events have been completed yet. Check back soon!" %}
+                        {% endif %}
+                    </p>
+                    {% if is_filtered %}
+                        <a href="{% url 'runs:past_events' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-times me-2"></i>{% translate "Clear Filters" %}
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6 Hours In - 18 Hours Left!</title>
+    <style>
+        {% include "account/email/base_email.css" %}
+    </style>
+</head>
+<body>
+    <div>
+        <h1>⏰ TIME CHECK: 6 HOURS DOWN, 18 TO GO! ⏰</h1>
+        <p>Hey {{ user }}! Just checking in on your <strong>{{ event_name }}</strong> progress.</p>
+    </div>
+
+    <div>
+        <h2>🏃‍♂️ HAVEN'T RUN YET? NO WORRIES!</h2>
+        <p>You still have <strong>18 HOURS</strong> to complete your {{ distance }}km run!</p>
+
+        <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0;">
+            <div>
+                <strong>⏰ Time Remaining:</strong> 18 hours
+            </div>
+            <div>
+                <strong>⏳ Deadline:</strong> {{ context.deadline_formatted }}
+            </div>
+            <div>
+                <strong>📏 Distance:</strong> {{ distance }}km
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <h3>💡 QUICK REMINDERS:</h3>
+        <ol>
+            <li>✅ You can run anytime before the deadline</li>
+            <li>✅ Take your time - 18 hours is plenty!</li>
+            <li>✅ Don't forget to track your run</li>
+            <li><a href="mysteryrun.online/events/{{context.event.id}}/submit_result">📤 Submit your result when done</a></li>
+        </ol>
+    </div>
+
+    <div>
+        <p><strong>Already finished?</strong> Great job! Don't forget to submit your result! 🎉</p>
+        <p><strong>Haven't started?</strong> No pressure! You've got plenty of time left. 💪</p>
+    </div>
+
+    <div>
+        <p>Questions? <a href="mailto:mymysteryrun@gmail.com">mymysteryrun@gmail.com</a></p>
+        <p><a href="mysteryrun.online/events/{{context.event.id}}">View Event Details</a></p>
+    </div>
+
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666; text-align: center;">
+        <p>
+            <a href="mysteryrun.online{% url 'notifications:email_preferences' %}" style="color: #666; text-decoration: underline;">
+                Manage email preferences (Opt-out, if you want)
+            </a>
+        </p>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block head_title %}Result Submission Error - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Error Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <!-- Error Icon -->
+                    <div class="display-4 text-danger mb-4">❌</div>
+                    
+                    <!-- Header -->
+                    <h2 class="text-accent mb-3">Submission Error</h2>
+                    <p class="text-muted mb-4">
+                        There was a problem submitting your race result. Please try again.
+                    </p>
+
+                    <!-- Error Message -->
+                    {% if error_message %}
+                    <div class="alert alert-danger">
+                        {{ error_message }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 mb-4">
+                        <a href="{% url 'runs:submit_result' event.id %}" class="btn btn-primary">
+                            🔄 Try Again
+                        </a>
+                        <a href="{% url 'runs:event_detail' event.id %}" class="btn btn-outline-secondary">
+                            Back to Event
+                        </a>
+                    </div>
+
+                    <!-- Help Info -->
+                    <div class="alert alert-info border-0">
+                        <small>
+                            <strong>💡 Need Help?</strong> Contact support if the problem persists.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Message -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <em>"Every challenge is an opportunity to grow"</em>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

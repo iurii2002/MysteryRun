@@ -1,0 +1,21 @@
+🎉 RESULT VERIFIED! 🎉
+
+{{ event.name }} - {{ user_result.distance }}km
+
+Congratulations! Your result has been officially verified and you've successfully completed your mystery journey!
+
+🏆 YOUR PERFORMANCE:
+⏱️ Gross Time: {{ user_result.gross_time_formatted }}
+📏 Distance: {{ result.distance }}km
+📊 Net Time: {{ user_result.net_time_formatted }}
+⚡ Pace: {{ result.pace_formatted }}
+
+🏅 You've successfully completed your mystery journey!
+📊 View full results: https://mysteryrun.online/events/{{ result.registration.event.id }}/results
+
+Ready for the next mystery adventure?
+🏃‍♂️ Find next mystery run: https://mysteryrun.online/events
+
+---
+Questions? Contact: mymysteryrun@gmail.com
+Share your achievement on social media! #MysteryRun

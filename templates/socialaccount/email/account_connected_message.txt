@@ -1,0 +1,31 @@
+Hello {{ user.get_full_name|default:user.username }}!
+
+Your {{ provider.name }} account has been successfully connected to your MysteryRun profile.
+
+🔗 Connection details:
+- Provider: {{ provider.name }}
+
+🏃‍♂️ Benefits of connecting {{ provider.name }}:
+{% if provider.name == "Strava" %}
+- Automatic activity sync from your runs
+- Enhanced race tracking and statistics
+- Community features and achievements
+{% elif provider.name == "Google" %}
+- Quick and secure login
+- Seamless account access
+- Enhanced security features
+{% else %}
+- Quick and secure login
+- Seamless account access
+{% endif %}
+
+You can now use {{ provider.name }} to sign in to MysteryRun quickly and securely.
+
+Ready for your next mystery race?
+
+Best regards,
+MysteryRun Team
+
+---
+Manage your connections: {{ manage_url }}
+If you didn't connect this account, please contact support immediately.

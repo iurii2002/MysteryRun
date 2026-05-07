@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 text-accent">{{ event.name }} - Results</h1>
+            <p class="text-muted">
+                {% if event.trigger_time %}
+                    Event Period: {{ event.trigger_time|date:"F j, Y \a\t g:i A" }} - {{ event.get_event_running_window_end|date:"F j, Y \a\t g:i A" }}
+                {% else %}
+                    Event Window: {{ event.start_window|date:"F j, Y" }} to {{ event.end_window|date:"F j, Y" }}
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'runs:upcoming_events' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-list"></i> All Events
+                </a>
+                {% if user.is_authenticated and user_data.user_result %}
+                    <a href="{% url 'runs:user_event_result' event.id %}" class="btn btn-primary">
+                        <i class="fas fa-trophy"></i> My Result Details
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Statistics Card -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h4 mb-0">📊 Event Statistics</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3 text-center">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="h5 text-accent">Total Participants</h3>
+                                <span class="display-6 fw-bold">{{ stats.total_participants }}</span>
+                                <div class="small text-muted">Registered runners</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="h5 text-success">Verified Results</h3>
+                                <span class="display-6 fw-bold text-success">{{ stats.finishers_count }}</span>
+                                <div class="small text-muted">
+                                    {% if stats.pending_results > 0 %}
+                                        {{ stats.pending_results }} pending verification
+                                    {% else %}
+                                        All results verified
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="h5 text-warning">Total running time</h3>
+                                <span class="display-6 fw-bold text-warning">{{ stats.total_net_time_formatted|default:"N/A" }}</span>
+                                <div class="small text-muted">
+                                    {% if all_results %}
+                                        Avg pace {{ stats.avg_pace_formated | default:"N/A" }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="h5 text-info">Total Distance</h3>
+                                <span class="display-6 fw-bold text-info">{{ stats.total_distance_covered|floatformat:1 }}</span>
+                                <div class="small text-muted">Kilometers covered</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if stats.avg_time_formatted %}
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <p class="mb-0 text-muted">
+                                <strong>Average Completion Time:</strong> {{ stats.avg_time_formatted }}
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if distance_stats %}
+    <!-- Distance Breakdown -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h2 class="h4 mb-0">🏃‍♂️ Results by Distance</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for distance_stat in distance_stats %}
+                        <div class="col-md-6 col-lg-3">
+                            <div class="p-3 border rounded text-center">
+                                <h5 class="text-accent">{{ distance_stat.distance.distance_km|floatformat:0 }}km</h5>
+                                <div class="mb-2">
+                                    <span class="badge bg-primary">{{ distance_stat.count }} finisher{{ distance_stat.count|pluralize }}</span>
+                                </div>
+                                {% if distance_stat.fastest_time %}
+                                <div class="small">
+                                    <strong>Fastest:</strong> {{ distance_stat.fastest_time.gross_time_formatted }}<br>
+                                    <span class="text-muted">{{ distance_stat.fastest_time.registration.user.get_full_name|default:distance_stat.fastest_time.registration.user.username }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if user_data.user_result %}
+    <!-- User's Result Card -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card border-success border-2">
+                <div class="card-header bg-success text-white">
+                    <h2 class="h4 mb-0">🏆 Your Result</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3 text-center mb-3 mb-md-0">
+                            <div class="h2 text-success">Position: {{ user_data.user_rank }}</div>
+                            <div class="text-muted">out of {{ user_data.total_participants_in_user_event }} finishers</div>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="row g-3">
+                                <div class="col-md-3 text-center">
+                                    <div class="border rounded p-3">
+                                        <div class="small text-muted">Distance</div>
+                                        <div class="h5 text-accent">{{ user_data.user_result.distance|floatformat:1 }} km</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 text-center">
+                                    <div class="border rounded p-3">
+                                        <div class="small text-muted">Gross Time</div>
+                                        <div class="h5 text-accent">{{ user_data.user_result.gross_time_formatted }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 text-center">
+                                    <div class="border rounded p-3">
+                                        <div class="small text-muted">Net Time</div>
+                                        <div class="h5 text-accent">{{ user_data.user_result.net_time_formatted }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 text-center">
+                                    <div class="border rounded p-3">
+                                        <div class="small text-muted">Pace</div>
+                                        <div class="h5 text-accent">{{ user_data.user_result.pace_formatted }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col text-center">
+                                    <span class="badge bg-{% if user_data.user_result.status == 'completed' %}success{% elif user_data.user_result.status == 'dnf' %}warning{% else %}secondary{% endif %} fs-6">
+                                        {% if user_data.user_result.status == 'completed' %}
+                                            ✅ Completed
+                                        {% elif user_data.user_result.status == 'dnf' %}
+                                            ⚠️ DNF
+                                        {% else %}
+                                            {{ user_data.user_result.get_status_display }}
+                                        {% endif %}
+                                    </span>
+
+                                    <span class="badge bg-info fs-6 ms-2">
+                                        📱 {{ user_data.user_result.user_activity.get_source_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if age_groups %}
+    <!-- Age Group Leaders -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h2 class="h4 mb-0">👥 Age Group Leaders</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for group in age_groups %}
+                        {% if group.leaders %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="p-3 border rounded">
+                                <h5 class="text-accent text-center">{{ group.name }} years</h5>
+                                <ol class="list-group list-group-flush">
+                                    {% for leader in group.leaders %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div>
+                                            <strong>{{ leader.registration.user.get_full_name|default:leader.registration.user.username }}</strong>
+                                            <br><small class="text-muted">{{ leader.distance|floatformat:1 }}km</small>
+                                        </div>
+                                        <span class="badge bg-primary">{{ leader.gross_time_formatted }}</span>
+                                    </li>
+                                    {% endfor %}
+                                </ol>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Results Table -->
+    <div class="row">
+        <div class="col">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center flex-wrap">
+                    <h2 class="h4 mb-0">🏅 All Results</h2>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-light dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            Sort By
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sortDropdown">
+                            <li><a class="dropdown-item {% if sort_by == 'gross_time' %}active{% endif %}" href="?sort=time">⏱️ Fastest Gross Time</a></li>
+                            <li><a class="dropdown-item {% if sort_by == 'net_time' %}active{% endif %}" href="?sort=time">⏱️ Fastest Net Time</a></li>
+                            <li><a class="dropdown-item {% if sort_by == 'name' %}active{% endif %}" href="?sort=name">👤 Name</a></li>
+                            <li><a class="dropdown-item {% if sort_by == 'pace' %}active{% endif %}" href="?sort=pace">🏃‍♂️ Pace</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if results_page %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="px-3">Rank</th>
+                                        <th>Participant</th>
+                                        <th>Distance</th>
+                                        <th>Time</th>
+                                        <th>Pace</th>
+                                        <th>Source</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in results_page %}
+                                    <tr {% if result.registration.user == user %}class="table-primary"{% endif %}>
+                                        <td class="px-3">
+                                            {% if sort_by == 'gross_time' %}
+                                                <span class="badge bg-{% if forloop.counter <= 3 %}warning{% else %}secondary{% endif %}">
+                                                    {{ forloop.counter0|add:results_page.start_index }}
+                                                </span>
+                                            {% else %}
+                                                {{ forloop.counter0|add:results_page.start_index }}
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ result.registration.user.get_full_name|default:result.registration.user.username }}</strong>
+                                                {% if result.registration.user.country %}
+                                                    <span class="small text-muted">{{ result.registration.user.country.code }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">{{ result.distance|floatformat:1 }} km</span>
+                                        </td>
+                                        <td>
+                                            <strong>{{ result.gross_time_formatted }}</strong>
+                                            {% if result.net_time_formatted != result.gross_time_formatted %}
+                                                <br><small class="text-muted">Net: {{ result.net_time_formatted }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-muted">{{ result.pace_formatted }}</td>
+                                        <td>
+                                            <span class="badge bg-{% if result.user_activity.source == 'strava' %}success{% elif result.user_activity.source == 'manual' %}info{% else %}secondary{% endif %}">
+                                                {{ result.user_activity.get_source_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if result.status == 'completed' %}
+                                                <span class="badge bg-success">✅ Completed</span>
+                                            {% elif result.status == 'dnf' %}
+                                                <span class="badge bg-warning text-dark">⚠️ DNF</span>
+                                            {% elif result.status == 'partial' %}
+                                                <span class="badge bg-info">🔄 Partial</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ result.get_status_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if results_page.has_other_pages %}
+                        <div class="card-footer bg-light">
+                            <nav aria-label="Results pagination">
+                                <ul class="pagination justify-content-center mb-0">
+                                    {% if results_page.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=1{% if sort_by %}&sort={{ sort_by }}{% endif %}" aria-label="First">
+                                                <span aria-hidden="true">&laquo;&laquo;</span>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ results_page.previous_page_number }}{% if sort_by %}&sort={{ sort_by }}{% endif %}" aria-label="Previous">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+
+                                    {% for num in results_page.paginator.page_range %}
+                                        {% if results_page.number == num %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ num }}</span>
+                                            </li>
+                                        {% elif num > results_page.number|add:'-3' and num < results_page.number|add:'3' %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ num }}{% if sort_by %}&sort={{ sort_by }}{% endif %}">{{ num }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if results_page.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ results_page.next_page_number }}{% if sort_by %}&sort={{ sort_by }}{% endif %}" aria-label="Next">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ results_page.paginator.num_pages }}{% if sort_by %}&sort={{ sort_by }}{% endif %}" aria-label="Last">
+                                                <span aria-hidden="true">&raquo;&raquo;</span>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-4">
+                                <i class="fas fa-trophy fa-4x text-muted"></i>
+                            </div>
+                            <h3 class="text-muted mb-3">No Results Yet</h3>
+                            <p class="text-muted">
+                                {% if event.status == 'running' %}
+                                    The event is still active. Results will appear as participants submit them.
+                                {% elif event.status == 'waiting' %}
+                                    The event hasn't started yet. Stay tuned!
+                                {% else %}
+                                    No verified results have been submitted for this event.
+                                {% endif %}
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Info Footer -->
+    <div class="row mt-4">
+        <div class="col">
+            <div class="alert alert-info border-0">
+                <div class="d-flex align-items-center">
+                    <div class="text-primary me-3 fs-4">ℹ️</div>
+                    <div>
+                        <h6 class="mb-1">About These Results</h6>
+                        <small>
+                            Only verified results are displayed. Results are reviewed for accuracy before appearing on the leaderboard.
+                            Times shown are based on participants' submitted data from GPS devices or manual entry.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

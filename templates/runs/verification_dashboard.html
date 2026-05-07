@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block head_title %}Verification Dashboard - MysteryRun{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-6 text-accent mb-2">🛡️ Verification Dashboard</h1>
+            <p class="text-muted mb-0">Manage and verify participant results</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-4 text-warning mb-2">{{ stats.pending_count }}</div>
+                    <h6 class="text-accent mb-1">⏳ Pending Review</h6>
+                    <small class="text-muted">Awaiting verification</small>
+                    {% if stats.pending_count > 0 %}
+                    <div class="mt-2">
+                        <a href="?status=pending" class="btn btn-sm btn-warning">Review Now</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-4 text-success mb-2">{{ stats.verified_count }}</div>
+                    <h6 class="text-accent mb-1">✅ Verified</h6>
+                    <small class="text-muted">Approved results</small>
+                    <div class="mt-2">
+                        <a href="?status=verified" class="btn btn-sm btn-outline-success">View All</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-4 text-danger mb-2">{{ stats.rejected_count }}</div>
+                    <h6 class="text-accent mb-1">❌ Rejected</h6>
+                    <small class="text-muted">Invalid results</small>
+                    <div class="mt-2">
+                        <a href="?status=rejected" class="btn btn-sm btn-outline-danger">Review</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-4 text-info mb-2">{{ stats.total_count }}</div>
+                    <h6 class="text-accent mb-1">📊 Total Results</h6>
+                    <small class="text-muted">All submissions</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">🚀 Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a href="?status=pending" class="btn btn-warning">
+                                    <i class="fas fa-clock"></i> Pending Results
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a href="?status=verified" class="btn btn-success">
+                                    <i class="fas fa-check"></i> Verified Results
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a href="?status=rejected" class="btn btn-danger">
+                                    <i class="fas fa-times"></i> Rejected Results
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Filter -->
+    {% if status_filter %}
+    <div class="row mb-3">
+        <div class="col">
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-muted">Current filter:</span>
+                <span class="badge bg-primary">{{ status_filter|title }}</span>
+                <a href="{% url 'runs:verification_dashboard' %}" class="btn btn-sm btn-outline-secondary">Clear Filter</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Results Table -->
+    <div class="row">
+        <div class="col">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">📋 Results Queue</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if results_page %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="px-3">Status</th>
+                                        <th>Participant</th>
+                                        <th>Event</th>
+                                        <th>Distance</th>
+                                        <th>Time</th>
+                                        <th>Source</th>
+                                        <th>Submitted</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in results_page %}
+                                    <tr class="{% if result.verification_status == 'pending' %}table-warning{% elif result.verification_status == 'verified' %}table-success{% elif result.verification_status == 'rejected' %}table-danger{% endif %}">
+                                        <td class="px-3">
+                                            {% if result.verification_status == 'pending' %}
+                                                <span class="badge bg-warning text-dark">⏳ Pending</span>
+                                            {% elif result.verification_status == 'verified' %}
+                                                <span class="badge bg-success">✅ Verified</span>
+                                            {% elif result.verification_status == 'rejected' %}
+                                                <span class="badge bg-danger">❌ Rejected</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ result.registration.user.get_full_name|default:result.registration.user.username }}</strong>
+                                            </div>
+                                            <small class="text-muted">{{ result.registration.user.email }}</small>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ result.registration.event.name }}</strong>
+                                            </div>
+                                            <small class="text-muted">{{ result.registration.event.trigger_time|date:"M d, Y" }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ result.registration.distance.distance_km|floatformat:0 }}km</span>
+                                        </td>
+                                        <td>
+                                            <strong>{{ result.gross_time_formatted }}</strong>
+                                            <div class="small text-muted">{{ result.pace_formatted }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{% if result.user_activity.source == 'strava' %}success{% elif result.user_activity.source == 'manual' %}warning{% else %}secondary{% endif %}">
+                                                {{ result.user_activity.get_source_display }}
+                                            </span>
+                                            {% if result.user_activity.screenshot %}
+                                                <div class="small text-info">📷 Has proof</div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div>{{ result.submitted_at|date:"M d" }}</div>
+                                            <small class="text-muted">{{ result.submitted_at|date:"g:i A" }}</small>
+                                        </td>
+                                        <td class="text-center">
+                                            <a href="{% url 'runs:verify_result' result.id %}" class="btn btn-sm btn-primary" title="Verify Result">
+                                                <i class="fas fa-search"></i> Verify
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if results_page.has_other_pages %}
+                        <div class="card-footer bg-light">
+                            <nav aria-label="Results pagination">
+                                <ul class="pagination justify-content-center mb-0">
+                                    {% if results_page.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=1{% if status_filter %}&status={{ status_filter }}{% endif %}" aria-label="First">
+                                                <span aria-hidden="true">&laquo;&laquo;</span>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ results_page.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" aria-label="Previous">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+
+                                    {% for num in results_page.paginator.page_range %}
+                                        {% if results_page.number == num %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ num }}</span>
+                                            </li>
+                                        {% elif num > results_page.number|add:'-3' and num < results_page.number|add:'3' %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ num }}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ num }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if results_page.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ results_page.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" aria-label="Next">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ results_page.paginator.num_pages }}{% if status_filter %}&status={{ status_filter }}{% endif %}" aria-label="Last">
+                                                <span aria-hidden="true">&raquo;&raquo;</span>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-4">
+                                <i class="fas fa-clipboard-check fa-4x text-muted"></i>
+                            </div>
+                            <h3 class="text-muted mb-3">No Results Found</h3>
+                            <p class="text-muted">No results are currently awaiting verification.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
